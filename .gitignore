@@ -9,3 +9,7 @@ out/
 .DS_Store
 Thumbs.db
 android/app/build/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

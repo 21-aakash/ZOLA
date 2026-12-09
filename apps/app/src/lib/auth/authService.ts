@@ -1,42 +1,49 @@
-import type { AuthError, Session, User } from '@supabase/supabase-js';
-import { getSupabaseClient } from '../supabase/client';
+import { apiFetch, setStoredToken } from '../api/client';
 
-export interface AuthResult {
-  user: User | null;
-  session: Session | null;
-  error: AuthError | null;
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+}
+
+export interface AuthSessionResponse {
+  access_token: string;
+  user: AuthUser;
 }
 
 export async function signUpWithEmail(
   name: string,
   email: string,
   password: string,
-): Promise<AuthResult> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
-    options: {
-      data: { full_name: name.trim() },
-    },
+): Promise<AuthSessionResponse> {
+  const res = await apiFetch<AuthSessionResponse>('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
   });
-  return { user: data.user, session: data.session, error };
+  if (res.access_token) {
+    setStoredToken(res.access_token);
+  }
+  return res;
 }
 
 export async function signInWithEmail(
   email: string,
   password: string,
-): Promise<AuthResult> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
-    password,
+): Promise<AuthSessionResponse> {
+  const res = await apiFetch<AuthSessionResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
   });
-  return { user: data.user, session: data.session, error };
+  if (res.access_token) {
+    setStoredToken(res.access_token);
+  }
+  return res;
+}
+
+export async function fetchCurrentUser(): Promise<AuthUser> {
+  return apiFetch<AuthUser>('/api/auth/me');
 }
 
 export async function signOut(): Promise<void> {
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+  setStoredToken(null);
 }

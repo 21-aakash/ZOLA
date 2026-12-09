@@ -9,7 +9,7 @@ interface AuthPageProps {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
-  const { configured } = useAuth();
+  const { configured, setSessionUser } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,10 +26,13 @@ export function AuthPage({ mode }: AuthPageProps) {
       const res = isSignup
         ? await signUpWithEmail(name, email, password)
         : await signInWithEmail(email, password);
-      if (res.error) {
-        setError(res.error.message);
+
+      if (!res.access_token) {
+        setError('Please check your email to confirm your account, then log in.');
         return;
       }
+
+      await setSessionUser(res.user, res.access_token);
       navigate(isSignup ? '/onboarding' : '/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
@@ -50,8 +53,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         {!configured && (
           <div className="zc-error">
-            Supabase is not configured. Add <code>VITE_SUPABASE_URL</code> and{' '}
-            <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code>.
+            Backend API URL is not configured. Set <code>VITE_API_URL</code> in <code>.env</code>.
           </div>
         )}
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getSupabaseClient } from '../supabase/client';
+import { apiFetch } from '../api/client';
 import type { UserProfileRow } from '../supabase/types';
 
 export const UserProfileSchema = z.object({
@@ -18,38 +18,19 @@ export const UserProfileSchema = z.object({
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;
 
-export async function getUserProfile(userId: string): Promise<UserProfileRow | null> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data as UserProfileRow | null;
+export async function getUserProfile(_userId?: string): Promise<UserProfileRow | null> {
+  const res = await apiFetch<{ profile: UserProfileRow | null }>('/api/profile/goals');
+  return res.profile;
 }
 
 export async function upsertUserProfile(
-  userId: string,
+  _userId: string,
   input: UserProfileInput,
 ): Promise<UserProfileRow> {
   const parsed = UserProfileSchema.parse(input);
-  const supabase = getSupabaseClient();
-
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .upsert(
-      {
-        user_id: userId,
-        ...parsed,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id' },
-    )
-    .select('*')
-    .single();
-
-  if (error) throw error;
-  return data as UserProfileRow;
+  const res = await apiFetch<{ profile: UserProfileRow }>('/api/profile/goals', {
+    method: 'PUT',
+    body: JSON.stringify(parsed),
+  });
+  return res.profile;
 }

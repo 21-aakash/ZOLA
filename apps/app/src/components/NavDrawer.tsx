@@ -1,6 +1,6 @@
 import { Calendar, Home, LogOut, User, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { signOut } from '../lib/auth/authService';
+import { useAuth } from '../context/AuthContext';
 
 interface NavDrawerProps {
   open: boolean;
@@ -11,6 +11,7 @@ interface NavDrawerProps {
 
 export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   if (!open) return null;
 
@@ -19,8 +20,8 @@ export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
     navigate(path);
   };
 
-  const handleLogout = async () => {
-    await signOut();
+  const handleLogout = () => {
+    logout();
     onClose();
     navigate('/auth/login');
   };

@@ -6,87 +6,89 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase/client';
-import type { UserProfileRow } from '../lib/supabase/types';
+import { getStoredToken, isApiConfigured, setStoredToken } from '../lib/api/client';
+import { fetchCurrentUser, type AuthUser } from '../lib/auth/authService';
 import { getUserProfile } from '../lib/profile/profileService';
+import type { UserProfileRow } from '../lib/supabase/types';
 
 interface AuthContextValue {
   configured: boolean;
   loading: boolean;
-  session: Session | null;
-  user: User | null;
+  user: AuthUser | null;
   profile: UserProfileRow | null;
+  setSessionUser: (user: AuthUser, token: string) => Promise<void>;
+  logout: () => void;
   refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
-  configured: false,
+  configured: true,
   loading: true,
-  session: null,
   user: null,
   profile: null,
+  setSessionUser: async () => {},
+  logout: () => {},
   refreshProfile: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const configured = isSupabaseConfigured();
-  const [loading, setLoading] = useState(configured);
-  const [session, setSession] = useState<Session | null>(null);
+  const configured = isApiConfigured();
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfileRow | null>(null);
 
-  const loadProfile = useCallback(async (userId: string) => {
+  const refreshProfile = useCallback(async () => {
     try {
-      const p = await getUserProfile(userId);
+      const p = await getUserProfile();
       setProfile(p);
     } catch {
       setProfile(null);
     }
   }, []);
 
-  const refreshProfile = useCallback(async () => {
-    if (session?.user) {
-      await loadProfile(session.user.id);
-    }
-  }, [session, loadProfile]);
+  const setSessionUser = useCallback(
+    async (nextUser: AuthUser, token: string) => {
+      setStoredToken(token);
+      setUser(nextUser);
+      await refreshProfile();
+    },
+    [refreshProfile],
+  );
+
+  const logout = useCallback(() => {
+    setStoredToken(null);
+    setUser(null);
+    setProfile(null);
+  }, []);
 
   useEffect(() => {
-    if (!configured) {
+    const token = getStoredToken();
+    if (!token) {
       setLoading(false);
       return;
     }
 
-    const supabase = getSupabaseClient();
-    supabase.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      if (data.session?.user) {
-        await loadProfile(data.session.user.id);
-      }
-      setLoading(false);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
-      setSession(newSession);
-      if (newSession?.user) {
-        await loadProfile(newSession.user.id);
-      } else {
-        setProfile(null);
-      }
-    });
-
-    return () => {
-      sub.subscription.unsubscribe();
-    };
-  }, [configured, loadProfile]);
+    fetchCurrentUser()
+      .then(async (u) => {
+        setUser(u);
+        await refreshProfile();
+      })
+      .catch(() => {
+        setStoredToken(null);
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
+  }, [refreshProfile]);
 
   return (
     <AuthContext.Provider
       value={{
         configured,
         loading,
-        session,
-        user: session?.user ?? null,
+        user,
         profile,
+        setSessionUser,
+        logout,
         refreshProfile,
       }}
     >

@@ -19,7 +19,7 @@ export function OnboardingPage({ isSettings = false }: { isSettings?: boolean })
   const { user, profile, refreshProfile } = useAuth();
 
   const [fullName, setFullName] = useState(
-    profile?.full_name || (user?.user_metadata?.full_name as string) || '',
+    profile?.full_name || user?.full_name || '',
   );
   const [sex, setSex] = useState<Sex>(profile?.sex ?? 'male');
   const [age, setAge] = useState(profile?.age ?? 25);

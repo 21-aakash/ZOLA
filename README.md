@@ -6,11 +6,11 @@
 
 Calm, AI-powered calorie and macro tracker — log meals by plain text or photo, track daily calories & macros, and browse meal history.
 
-## Stack
-- **App:** React + Vite + TypeScript + Capacitor (Web & Android)
-- **Landing:** Next.js (`apps/landing`)
-- **Backend & Auth:** Supabase (Postgres, RLS, Storage, Edge Functions)
-- **AI Meal Parser:** Google Gemini (`gemini-2.5-flash`)
+## Architecture
+- **Web & Android App (`apps/app`):** React + Vite + TypeScript + Capacitor (talks only to the FastAPI backend via `VITE_API_URL`)
+- **Backend API (`apps/api`):** FastAPI + Pydantic + `httpx` (owns Auth, Profiles/Goals, Meal CRUD, and Gemini AI meal parsing)
+- **Database & Auth (`supabase/`):** Supabase Postgres + Auth + Row-Level Security
+- **Landing Page (`apps/landing`):** Next.js
 
 ## Docs
 - [Baseline MVP Spec](./docs/baseline-spec.md)

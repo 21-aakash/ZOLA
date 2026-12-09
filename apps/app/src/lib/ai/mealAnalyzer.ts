@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getSupabaseClient } from '../supabase/client';
+import { ApiError, apiFetch } from '../api/client';
 
 export const AnalyzedMealItemSchema = z.object({
   name: z.string().min(1),
@@ -48,9 +48,6 @@ function roundOne(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-/**
- * Recomputes meal totals deterministically from itemized entries.
- */
 export function recomputeMealTotals(items: AnalyzedMealItem[]): MealTotals {
   return items.reduce<MealTotals>(
     (acc, item) => ({
@@ -64,9 +61,6 @@ export function recomputeMealTotals(items: AnalyzedMealItem[]): MealTotals {
   );
 }
 
-/**
- * Validates raw AI JSON payload and guarantees `totals` matches `items`.
- */
 export function parseAndValidateAnalysis(raw: unknown): AnalyzeMealResponse {
   const obj = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
   if (
@@ -89,17 +83,16 @@ export function parseAndValidateAnalysis(raw: unknown): AnalyzeMealResponse {
 export async function analyzeMeal(
   request: AnalyzeMealRequest,
 ): Promise<AnalyzeMealResponse> {
-  const supabase = getSupabaseClient();
-  const { data, error } = await supabase.functions.invoke('analyze-meal', {
-    body: request,
-  });
-
-  if (error) {
-    if (error.message?.includes('422') || error.message?.includes('UNRECOGNIZED_FOOD')) {
-      throw new UnrecognizedFoodError();
+  try {
+    const data = await apiFetch<unknown>('/api/meals/analyze', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+    return parseAndValidateAnalysis(data);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 422) {
+      throw new UnrecognizedFoodError(err.message);
     }
-    throw error;
+    throw err;
   }
-
-  return parseAndValidateAnalysis(data);
 }
