@@ -152,6 +152,29 @@ class SupabaseGateway:
         if resp.status_code >= 400:
             raise HTTPException(status_code=502, detail=f"Database delete failed: {resp.text}")
 
+    async def upload_storage_object(
+        self,
+        bucket: str,
+        object_path: str,
+        content: bytes,
+        content_type: str = "image/jpeg",
+    ) -> str:
+        self._ensure_configured()
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                f"{self.url}/storage/v1/object/{bucket}/{object_path}",
+                headers={
+                    "apikey": self.service_key,
+                    "Authorization": f"Bearer {self.service_key}",
+                    "Content-Type": content_type,
+                    "x-upsert": "true",
+                },
+                content=content,
+            )
+        if resp.status_code >= 400:
+            raise HTTPException(status_code=502, detail=f"Storage upload failed: {resp.text}")
+        return f"{bucket}/{object_path}"
+
 
 def get_supabase(settings: Settings = Depends(get_settings)) -> SupabaseGateway:
     return SupabaseGateway(settings)

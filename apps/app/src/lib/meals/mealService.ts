@@ -14,6 +14,8 @@ export interface CreateMealInput {
   input_type: InputType;
   raw_text?: string | null;
   image_url?: string | null;
+  image_base64?: string | null;
+  mime_type?: string;
   title: string;
   nutrition_note?: string | null;
   items: AnalyzedMealItem[];

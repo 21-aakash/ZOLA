@@ -46,6 +46,9 @@ class FakeSupabase(SupabaseGateway):
     async def rest_delete(self, path: str, params):
         return None
 
+    async def upload_storage_object(self, bucket: str, object_path: str, content: bytes, content_type: str = "image/jpeg"):
+        return f"{bucket}/{object_path}"
+
 
 def fake_user() -> AuthUser:
     return AuthUser(id="u1", email="aakash@example.com", full_name="Aakash", access_token="tok")
@@ -160,4 +163,27 @@ def test_meal_crud_and_history_endpoints():
 
     del_resp = client.delete("/api/meals/m1")
     assert del_resp.status_code == 204
+
+    photo_resp = client.post(
+        "/api/meals",
+        json={
+            "log_date": "2026-12-08",
+            "input_type": "photo",
+            "image_base64": "data:image/jpeg;base64,/9j/4AAQ",
+            "mime_type": "image/jpeg",
+            "title": "Veggie burger",
+            "items": [
+                {
+                    "name": "Veggie burger",
+                    "estimated_grams": 250,
+                    "calories": 350,
+                    "carbs_g": 40,
+                    "protein_g": 15,
+                    "fat_g": 15,
+                }
+            ],
+        },
+    )
+    assert photo_resp.status_code == 201
+    assert photo_resp.json()["meal"]["image_url"].startswith("meal-photos/u1/")
     app.dependency_overrides.clear()

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Flame, Menu } from 'lucide-react';
+import { ChevronDown, ChevronUp, Flame, ImageOff, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MacroRing } from '../components/MacroRing';
 import { MealCard } from '../components/MealCard';
@@ -56,12 +56,16 @@ export function DashboardPage() {
 
   const [analyzing, setAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unrecognizedMsg, setUnrecognizedMsg] = useState<string | null>(null);
 
   const [pendingReview, setPendingReview] = useState<{
     mode: 'create' | 'edit';
     mealId?: string;
+    logDate: string;
     inputType: InputType;
     rawText?: string | null;
+    imageBase64?: string | null;
+    mimeType?: string;
     analysis: AnalyzeMealResponse;
   } | null>(null);
   const [savingMeal, setSavingMeal] = useState(false);
@@ -97,18 +101,20 @@ export function DashboardPage() {
 
   const handleAnalyzeText = async (text: string) => {
     setErrorMsg(null);
+    setUnrecognizedMsg(null);
     setAnalyzing(true);
     try {
       const analysis = await analyzeMeal({ input_type: 'text', text });
       setPendingReview({
         mode: 'create',
+        logDate: selectedDate,
         inputType: 'text',
         rawText: text,
         analysis,
       });
     } catch (err) {
       if (err instanceof UnrecognizedFoodError) {
-        setErrorMsg(err.message);
+        setUnrecognizedMsg(err.message);
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Could not analyze meal.');
       }
@@ -119,6 +125,7 @@ export function DashboardPage() {
 
   const handleAnalyzePhoto = async (base64: string, mimeType: string) => {
     setErrorMsg(null);
+    setUnrecognizedMsg(null);
     setAnalyzing(true);
     try {
       const analysis = await analyzeMeal({
@@ -128,12 +135,15 @@ export function DashboardPage() {
       });
       setPendingReview({
         mode: 'create',
+        logDate: selectedDate,
         inputType: 'photo',
+        imageBase64: base64,
+        mimeType,
         analysis,
       });
     } catch (err) {
       if (err instanceof UnrecognizedFoodError) {
-        setErrorMsg('No food or drink found in this image.');
+        setUnrecognizedMsg('No food or drink found in this image.');
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Could not analyze photo.');
       }
@@ -142,21 +152,31 @@ export function DashboardPage() {
     }
   };
 
-  const handleSaveReview = async (title: string, items: AnalyzedMealItem[]) => {
+  const handleSaveReview = async (
+    title: string,
+    items: AnalyzedMealItem[],
+    logDate?: string,
+  ) => {
     if (!user || !pendingReview) return;
     setSavingMeal(true);
     try {
       if (pendingReview.mode === 'create') {
         await createMeal(user.id, {
-          log_date: selectedDate,
+          log_date: logDate || pendingReview.logDate,
           input_type: pendingReview.inputType,
           raw_text: pendingReview.rawText ?? null,
+          image_base64: pendingReview.imageBase64 ?? null,
+          mime_type: pendingReview.mimeType,
           title,
           nutrition_note: pendingReview.analysis.nutrition_note ?? null,
           items,
         });
       } else if (pendingReview.mealId) {
-        await updateMeal(pendingReview.mealId, { title, items });
+        await updateMeal(pendingReview.mealId, {
+          title,
+          log_date: logDate || pendingReview.logDate,
+          items,
+        });
       }
       setPendingReview(null);
       await loadDay();
@@ -171,6 +191,7 @@ export function DashboardPage() {
     setPendingReview({
       mode: 'edit',
       mealId: meal.id,
+      logDate: meal.log_date,
       inputType: meal.input_type,
       rawText: meal.raw_text,
       analysis: {
@@ -359,6 +380,39 @@ export function DashboardPage() {
 
       {errorMsg && <div className="zc-error">{errorMsg}</div>}
 
+      {unrecognizedMsg && (
+        <div
+          className="zc-card"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            color: 'var(--zc-text-muted)',
+            fontSize: 14,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ImageOff size={18} />
+            <span>{unrecognizedMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUnrecognizedMsg(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--zc-primary)',
+              fontWeight: 600,
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <div style={{ fontWeight: 700, fontSize: 15, margin: '14px 4px 10px', color: 'var(--zc-primary)' }}>
         Meals
       </div>
@@ -402,6 +456,7 @@ export function DashboardPage() {
       {pendingReview && (
         <MealReviewModal
           initialTitle={pendingReview.analysis.title}
+          initialDate={pendingReview.logDate}
           initialItems={pendingReview.analysis.items}
           nutritionNote={pendingReview.analysis.nutrition_note}
           saving={savingMeal}

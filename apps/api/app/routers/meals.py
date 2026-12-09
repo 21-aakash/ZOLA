@@ -1,4 +1,7 @@
+import base64
 import calendar
+import re
+import uuid
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
@@ -22,6 +25,8 @@ class CreateMealBody(BaseModel):
     input_type: Literal["text", "photo", "manual"]
     raw_text: str | None = None
     image_url: str | None = None
+    image_base64: str | None = None
+    mime_type: str = "image/jpeg"
     title: str = Field(min_length=1)
     nutrition_note: str | None = None
     items: list[AnalyzedItem] = Field(min_length=1)
@@ -92,6 +97,18 @@ async def create_meal_endpoint(
     user: AuthUser = Depends(get_current_user),
     supabase: SupabaseGateway = Depends(get_supabase),
 ):
+    stored_image_url = body.image_url
+    if body.image_base64 and not stored_image_url:
+        cleaned = re.sub(r"^data:image/\w+;base64,", "", body.image_base64)
+        ext = "png" if "png" in body.mime_type else "webp" if "webp" in body.mime_type else "jpg"
+        object_path = f"{user.id}/{uuid.uuid4().hex}.{ext}"
+        stored_image_url = await supabase.upload_storage_object(
+            "meal-photos",
+            object_path,
+            base64.b64decode(cleaned),
+            content_type=body.mime_type,
+        )
+
     totals = recompute_totals(body.items)
     inserted_meals = await supabase.rest_post(
         "meals",
@@ -100,7 +117,7 @@ async def create_meal_endpoint(
             "log_date": body.log_date,
             "input_type": body.input_type,
             "raw_text": body.raw_text,
-            "image_url": body.image_url,
+            "image_url": stored_image_url,
             "title": body.title,
             "total_calories": totals.calories,
             "total_carbs_g": totals.carbs_g,

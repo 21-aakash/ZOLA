@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MealCard } from '../components/MealCard';
+import { MealReviewModal } from '../components/MealReviewModal';
 import { WeekCalendarStrip } from '../components/WeekCalendarStrip';
 import { useAuth } from '../context/AuthContext';
+import type { AnalyzedMealItem } from '../lib/ai/mealAnalyzer';
 import {
   computeDailyTotals,
   deleteMeal,
   getLoggedDatesForMonth,
   getMealsByDate,
+  updateMeal,
 } from '../lib/meals/mealService';
 import type { MealWithItems } from '../lib/supabase/types';
 
@@ -25,6 +28,8 @@ export function HistoryPage() {
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [loggedDates, setLoggedDates] = useState<string[]>([]);
   const [meals, setMeals] = useState<MealWithItems[]>([]);
+  const [editingMeal, setEditingMeal] = useState<MealWithItems | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const loadHistory = useCallback(async () => {
     if (!user) return;
@@ -46,6 +51,26 @@ export function HistoryPage() {
     setSelectedDate(
       `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`,
     );
+  };
+
+  const handleSaveEdit = async (
+    title: string,
+    items: AnalyzedMealItem[],
+    logDate?: string,
+  ) => {
+    if (!editingMeal) return;
+    setSaving(true);
+    try {
+      await updateMeal(editingMeal.id, {
+        title,
+        log_date: logDate || editingMeal.log_date,
+        items,
+      });
+      setEditingMeal(null);
+      await loadHistory();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const monthLabel = new Date(
@@ -125,13 +150,32 @@ export function HistoryPage() {
             targetCarbs={profile?.target_carbs_g ?? 260}
             targetProtein={profile?.target_protein_g ?? 130}
             targetFat={profile?.target_fat_g ?? 60}
-            onEdit={() => navigate('/dashboard')}
+            onEdit={(m) => setEditingMeal(m)}
             onDelete={async (id) => {
               await deleteMeal(id);
               await loadHistory();
             }}
           />
         ))
+      )}
+
+      {editingMeal && (
+        <MealReviewModal
+          initialTitle={editingMeal.title}
+          initialDate={editingMeal.log_date}
+          initialItems={editingMeal.meal_items.map((i) => ({
+            name: i.name,
+            estimated_grams: i.estimated_grams,
+            calories: i.calories,
+            carbs_g: i.carbs_g,
+            protein_g: i.protein_g,
+            fat_g: i.fat_g,
+          }))}
+          nutritionNote={editingMeal.nutrition_note}
+          saving={saving}
+          onCancel={() => setEditingMeal(null)}
+          onSave={handleSaveEdit}
+        />
       )}
     </div>
   );

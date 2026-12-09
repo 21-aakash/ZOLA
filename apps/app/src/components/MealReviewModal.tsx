@@ -4,15 +4,17 @@ import { recomputeMealTotals, type AnalyzedMealItem } from '../lib/ai/mealAnalyz
 
 interface MealReviewModalProps {
   initialTitle: string;
+  initialDate?: string;
   initialItems: AnalyzedMealItem[];
   nutritionNote?: string | null;
   saving: boolean;
   onCancel: () => void;
-  onSave: (title: string, items: AnalyzedMealItem[]) => void;
+  onSave: (title: string, items: AnalyzedMealItem[], logDate?: string) => void;
 }
 
 export function MealReviewModal({
   initialTitle,
+  initialDate,
   initialItems,
   nutritionNote,
   saving,
@@ -20,6 +22,7 @@ export function MealReviewModal({
   onSave,
 }: MealReviewModalProps) {
   const [title, setTitle] = useState(initialTitle);
+  const [logDate, setLogDate] = useState(initialDate ?? '');
   const [items, setItems] = useState<AnalyzedMealItem[]>(initialItems);
   const totals = recomputeMealTotals(items);
 
@@ -81,8 +84,23 @@ export function MealReviewModal({
           className="zc-input"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          style={{ marginBottom: 14 }}
+          style={{ marginBottom: 12 }}
         />
+
+        {initialDate !== undefined && (
+          <>
+            <label style={{ display: 'block', fontSize: 12, color: 'var(--zc-text-muted)', marginBottom: 4 }}>
+              Date
+            </label>
+            <input
+              className="zc-input"
+              type="date"
+              value={logDate}
+              onChange={(e) => setLogDate(e.target.value)}
+              style={{ marginBottom: 14 }}
+            />
+          </>
+        )}
 
         {nutritionNote && (
           <p style={{ fontSize: 13, color: 'var(--zc-text-muted)', margin: '0 0 14px' }}>
@@ -171,7 +189,7 @@ export function MealReviewModal({
           type="button"
           className="zc-btn-primary"
           disabled={saving || !title.trim() || items.length === 0}
-          onClick={() => onSave(title.trim(), items)}
+          onClick={() => onSave(title.trim(), items, logDate || undefined)}
         >
           {saving ? 'Saving...' : 'Save Meal'}
         </button>
