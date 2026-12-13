@@ -22,8 +22,8 @@ export default function HomePage() {
 
           <div className="zola-nav-links">
             <a href="#product">Product</a>
-            <a href="#screenshots">Screenshots</a>
             <a href="#use-cases">Use Cases</a>
+            <a href="#footer">About</a>
           </div>
 
           <a href={appUrl} className="zola-get-started">
@@ -117,17 +117,36 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="screenshots" className="zola-section" style={{ paddingTop: 10 }}>
-        <h2 className="zola-section-title">See ZOLA in action</h2>
-        <p className="zola-section-sub">
-          Crisp light &amp; dark mode, 1-tap week navigation, and AI meal
-          scanning built for mobile and web.
-        </p>
-        <PhoneShowcase variant="full" />
-      </section>
+      <footer id="footer" className="zola-footer">
+        <div className="zola-footer-inner">
+          <div className="zola-footer-brand">
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <img
+                src="/zola-icon.png"
+                alt="ZOLA"
+                width={26}
+                height={26}
+                style={{ borderRadius: 7, objectFit: 'cover' }}
+              />
+              <span style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 24, color: 'var(--zola-ink)' }}>
+                ZOLA
+              </span>
+            </div>
+            <p style={{ margin: '8px 0 0', maxWidth: 300, lineHeight: 1.5 }}>
+              Your calm personal AI companion for nutrition, habits, and daily clarity.
+            </p>
+          </div>
 
-      <footer className="zola-footer">
-        ZOLA · Your Personal AI Companion
+          <div className="zola-footer-links">
+            <a href="#product">Product</a>
+            <a href="#use-cases">Use Cases</a>
+            <a href={appUrl}>Open Web App</a>
+          </div>
+        </div>
+
+        <div className="zola-footer-bottom">
+          <span>© {new Date().getFullYear()} ZOLA. Built for Web &amp; Android.</span>
+        </div>
       </footer>
     </>
   );

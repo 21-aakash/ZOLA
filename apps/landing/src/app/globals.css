@@ -688,10 +688,44 @@ body {
 
 .zola-footer {
   border-top: 1px solid var(--zola-border);
-  padding: 28px 20px;
-  text-align: center;
+  background: #ffffff;
+  padding: 40px 20px 28px;
   font-size: 13px;
   color: var(--zola-ink-muted);
+}
+
+.zola-footer-inner {
+  max-width: 1080px;
+  margin: 0 auto 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.zola-footer-links {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.zola-footer-links a {
+  text-decoration: none;
+  color: var(--zola-ink-muted);
+  font-weight: 500;
+}
+
+.zola-footer-links a:hover {
+  color: var(--zola-ink);
+}
+
+.zola-footer-bottom {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--zola-border);
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
