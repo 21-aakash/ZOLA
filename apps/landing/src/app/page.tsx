@@ -67,21 +67,11 @@ export default function HomePage() {
         </div>
 
         <div className="zola-phone-wrap" aria-hidden="true">
-          <div className="zola-phone">
-            <div className="zola-phone-notch" />
-            <div className="zola-scan-box">
-              <img src="/meal-scan.jpg" alt="" className="zola-scan-img" />
-              <div className="zola-scan-line" />
-              <div className="zola-scan-pill">Scanning meal...</div>
-            </div>
-            <div className="zola-phone-result">
-              <div>
-                <div style={{ fontWeight: 700 }}>Salmon &amp; Avocado Bowl</div>
-                <div style={{ color: '#52605d', fontSize: 11 }}>420g · P 38g · C 44g · F 21g</div>
-              </div>
-              <strong style={{ color: '#11827d', fontSize: 14 }}>520 kcal</strong>
-            </div>
-          </div>
+          <img
+            src="/zola-phone-preview.png"
+            alt="ZOLA mobile app preview"
+            className="zola-phone-img"
+          />
         </div>
       </section>
 
