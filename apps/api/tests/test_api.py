@@ -216,4 +216,92 @@ def test_meal_crud_and_history_endpoints():
     )
     assert photo_resp.status_code == 201
     assert photo_resp.json()["meal"]["image_url"].startswith("meal-photos/u1/")
-    app.dependency_overrides.clear()
+
+
+def test_profile_goals_get_and_put():
+    app.dependency_overrides[get_current_user] = fake_user
+    app.dependency_overrides[get_supabase] = lambda: FakeSupabase()
+
+    get_resp = client.get("/api/profile/goals")
+    assert get_resp.status_code == 200
+    assert get_resp.json()["profile"]["target_calories"] == 2392
+
+    put_resp = client.put(
+        "/api/profile/goals",
+        json={
+            "full_name": "Aakash",
+            "sex": "male",
+            "age": 25,
+            "height_cm": 170,
+            "weight_kg": 60,
+            "activity_level": "moderate",
+            "goal": "maintain",
+            "target_calories": 2390,
+            "target_carbs_g": 299,
+            "target_protein_g": 149,
+            "target_fat_g": 66,
+        },
+    )
+    assert put_resp.status_code == 200
+    assert put_resp.json()["profile"]["target_calories"] == 2390
+
+
+def test_analyze_meal_success_with_mocked_gemini():
+    from app.ai_client import AnalyzeMealResponse, AnalyzedItem, MealTotals
+
+    app.dependency_overrides[get_current_user] = fake_user
+    mocked = AnalyzeMealResponse(
+        title="Eggs & Toast",
+        items=[
+            AnalyzedItem(
+                name="Eggs (2)",
+                estimated_grams=100,
+                calories=155,
+                carbs_g=1.1,
+                protein_g=12.6,
+                fat_g=10.6,
+            )
+        ],
+        totals=MealTotals(
+            estimated_grams=100,
+            calories=155,
+            carbs_g=1.1,
+            protein_g=12.6,
+            fat_g=10.6,
+        ),
+        nutrition_note="Protein-rich breakfast.",
+        confidence="high",
+    )
+    with patch("app.routers.meals.analyze_with_gemini", new=AsyncMock(return_value=mocked)):
+        resp = client.post(
+            "/api/meals/analyze",
+            json={"input_type": "text", "text": "2 eggs"},
+        )
+    assert resp.status_code == 200
+    assert resp.json()["title"] == "Eggs & Toast"
+    assert resp.json()["totals"]["calories"] == 155
+
+
+def test_update_meal_endpoint():
+    app.dependency_overrides[get_current_user] = fake_user
+    app.dependency_overrides[get_supabase] = lambda: FakeSupabase()
+
+    resp = client.patch(
+        "/api/meals/m1",
+        json={
+            "title": "Updated Bananas",
+            "log_date": "2026-12-09",
+            "items": [
+                {
+                    "name": "Banana",
+                    "estimated_grams": 120,
+                    "calories": 105,
+                    "carbs_g": 27,
+                    "protein_g": 1.3,
+                    "fat_g": 0.4,
+                }
+            ],
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json()["meal"]["total_calories"] == 105
