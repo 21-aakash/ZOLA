@@ -15,11 +15,11 @@ export default function HomePage() {
         <nav className="zola-nav" aria-label="Primary">
           <a href="#" className="zola-brand">
             <img
-              src="/zola-mascot.jpg"
+              src="/zola-icon.png"
               alt="ZOLA"
               width={28}
               height={28}
-              style={{ borderRadius: '50%', objectFit: 'cover' }}
+              style={{ borderRadius: 8, objectFit: 'cover' }}
             />
             <span>ZOLA</span>
           </a>
