@@ -61,14 +61,23 @@ export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
               alignItems: 'flex-start',
             }}
           >
-            <div>
-              <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--zc-primary)' }}>
-                Zencalorie
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img
+                src="/icons/web/icon-192.png"
+                alt="ZOLA"
+                width={32}
+                height={32}
+                style={{ borderRadius: 9, objectFit: 'cover' }}
+              />
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--zc-primary)' }}>
+                  ZOLA
+                </div>
+                <div style={{ fontSize: 14, fontWeight: 600 }}>
+                  {fullName || 'User'}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--zc-text-muted)' }}>{email}</div>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
-                {fullName || 'User'}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--zc-text-muted)' }}>{email}</div>
             </div>
             <button
               type="button"

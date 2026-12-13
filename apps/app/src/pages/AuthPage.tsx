@@ -44,9 +44,18 @@ export function AuthPage({ mode }: AuthPageProps) {
   return (
     <div className="zc-shell" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <div className="zc-card" style={{ padding: 24 }}>
-        <h1 style={{ margin: '0 0 4px', fontSize: 24, color: 'var(--zc-primary)' }}>
-          Zencalorie
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+          <img
+            src="/icons/web/icon-192.png"
+            alt="ZOLA"
+            width={34}
+            height={34}
+            style={{ borderRadius: 10, objectFit: 'cover' }}
+          />
+          <h1 style={{ margin: 0, fontSize: 28, color: 'var(--zc-primary)' }}>
+            ZOLA
+          </h1>
+        </div>
         <p style={{ margin: '0 0 20px', fontSize: 14, color: 'var(--zc-text-muted)' }}>
           {isSignup ? 'Create your account to start tracking' : 'Welcome back'}
         </p>

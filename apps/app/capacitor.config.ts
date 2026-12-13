@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.zencalorie.clone',
-  appName: 'Zencalorie',
+  appId: 'com.zola.companion',
+  appName: 'ZOLA',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
