@@ -7,7 +7,9 @@ import {
   Flame,
   ImageOff,
   LayoutGrid,
+  Moon,
   RefreshCw,
+  Sun,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MacroRing } from '../components/MacroRing';
@@ -18,6 +20,7 @@ import { NavDrawer } from '../components/NavDrawer';
 import { QuickLogSheet } from '../components/QuickLogSheet';
 import { WeekCalendarStrip } from '../components/WeekCalendarStrip';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   analyzeMeal,
   UnrecognizedFoodError,
@@ -56,6 +59,7 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, profile } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
@@ -268,6 +272,14 @@ export function DashboardPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            style={iconCircleBtn}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button
+            type="button"
             onClick={() => {
               queryClient.invalidateQueries();
               loadDay();
@@ -355,7 +367,7 @@ export function DashboardPage() {
 
         <div style={{ position: 'relative', width: 64, height: 64 }}>
           <svg width={64} height={64} viewBox="0 0 64 64">
-            <circle cx={32} cy={32} r={26} fill="none" stroke="#eceef2" strokeWidth={6} />
+            <circle cx={32} cy={32} r={26} fill="none" stroke="var(--zc-ring-track)" strokeWidth={6} />
             <circle
               cx={32}
               cy={32}
@@ -534,7 +546,7 @@ const iconCircleBtn: React.CSSProperties = {
   width: 36,
   height: 36,
   borderRadius: '50%',
-  background: '#ffffff',
+  background: 'var(--zc-surface)',
   border: '1px solid var(--zc-border)',
   display: 'inline-flex',
   alignItems: 'center',

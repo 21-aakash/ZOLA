@@ -67,7 +67,7 @@ export function MealCard({
             position: 'absolute',
             right: 14,
             top: 42,
-            background: '#ffffff',
+            background: 'var(--zc-surface)',
             border: '1px solid var(--zc-border)',
             borderRadius: 12,
             boxShadow: '0 6px 20px rgba(0,0,0,0.12)',

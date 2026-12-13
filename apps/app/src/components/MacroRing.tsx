@@ -20,7 +20,7 @@ export function MacroRing({ label, consumed, target, color, compactCard = false 
       style={
         compactCard
           ? {
-              background: '#ffffff',
+              background: 'var(--zc-surface)',
               border: '1px solid var(--zc-border)',
               borderRadius: 18,
               padding: '12px 10px',
@@ -49,7 +49,7 @@ export function MacroRing({ label, consumed, target, color, compactCard = false 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#eceef2"
+          stroke="var(--zc-ring-track)"
           strokeWidth={strokeWidth}
         />
         <circle

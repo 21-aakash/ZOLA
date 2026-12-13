@@ -34,7 +34,7 @@ export function BottomNavBar({ onAddClick }: BottomNavBarProps) {
         aria-label="Bottom navigation"
         style={{
           flex: 1,
-          background: 'rgba(255, 255, 255, 0.96)',
+          background: 'var(--zc-surface-glass)',
           backdropFilter: 'blur(12px)',
           border: '1px solid var(--zc-border)',
           borderRadius: 999,
@@ -83,8 +83,8 @@ export function BottomNavBar({ onAddClick }: BottomNavBarProps) {
           height: 54,
           borderRadius: '50%',
           border: 'none',
-          background: '#14171a',
-          color: '#ffffff',
+          background: 'var(--zc-btn-bg)',
+          color: 'var(--zc-btn-fg)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

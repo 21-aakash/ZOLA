@@ -59,7 +59,7 @@ export function QuickLogSheet({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: '#ffffff',
+          background: 'var(--zc-surface)',
           width: '100%',
           maxWidth: 480,
           borderTopLeftRadius: 26,
@@ -95,8 +95,8 @@ export function QuickLogSheet({
             disabled={analyzing || !text.trim()}
             aria-label="Analyze meal"
             style={{
-              background: '#14171a',
-              color: '#ffffff',
+              background: 'var(--zc-btn-bg)',
+              color: 'var(--zc-btn-fg)',
               border: 'none',
               borderRadius: 14,
               padding: '0 16px',

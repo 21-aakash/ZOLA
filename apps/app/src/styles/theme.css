@@ -1,10 +1,14 @@
 :root {
   --zc-bg: #f6f7f9;
   --zc-surface: #ffffff;
+  --zc-surface-glass: rgba(255, 255, 255, 0.96);
   --zc-surface-muted: #f1f3f6;
   --zc-border: #e8ebf0;
+  --zc-ring-track: #eceef2;
   --zc-text: #14171a;
   --zc-text-muted: #6b7280;
+  --zc-btn-bg: #14171a;
+  --zc-btn-fg: #ffffff;
   --zc-primary: #18a49e;
   --zc-primary-dark: #11827d;
   --zc-primary-soft: #e4f6f4;
@@ -16,6 +20,24 @@
   --zc-danger: #dc2626;
   --zc-radius: 22px;
   --zc-shadow: 0 2px 14px rgba(17, 24, 39, 0.045);
+}
+
+:root[data-theme='dark'] {
+  --zc-bg: #0e1114;
+  --zc-surface: #171b20;
+  --zc-surface-glass: rgba(23, 27, 32, 0.94);
+  --zc-surface-muted: #222830;
+  --zc-border: #2b323c;
+  --zc-ring-track: #2b323c;
+  --zc-text: #f3f5f7;
+  --zc-text-muted: #9aa4b2;
+  --zc-btn-bg: #f3f5f7;
+  --zc-btn-fg: #14171a;
+  --zc-primary: #2dd4bf;
+  --zc-primary-dark: #14b8a6;
+  --zc-primary-soft: rgba(45, 212, 191, 0.14);
+  --zc-danger: #f87171;
+  --zc-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -31,6 +53,7 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,
@@ -43,6 +66,7 @@ button,
 input,
 select {
   font-family: inherit;
+  color: inherit;
 }
 
 .zc-shell {
@@ -65,8 +89,8 @@ select {
 
 .zc-btn-primary {
   width: 100%;
-  background: #14171a;
-  color: #ffffff;
+  background: var(--zc-btn-bg);
+  color: var(--zc-btn-fg);
   border: none;
   border-radius: 999px;
   padding: 13px 20px;
@@ -109,7 +133,7 @@ select {
 
 .zc-input:focus {
   border-color: var(--zc-primary);
-  background: #ffffff;
+  background: var(--zc-surface);
 }
 
 .zc-pill-group {
@@ -132,12 +156,12 @@ select {
 }
 
 .zc-pill.active {
-  background: #14171a;
-  color: #ffffff;
+  background: var(--zc-btn-bg);
+  color: var(--zc-btn-fg);
 }
 
 .zc-error {
-  background: #fef2f2;
+  background: rgba(220, 38, 38, 0.12);
   color: var(--zc-danger);
   border-radius: 14px;
   padding: 10px 14px;

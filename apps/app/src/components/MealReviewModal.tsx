@@ -55,7 +55,7 @@ export function MealReviewModal({
     >
       <div
         style={{
-          background: '#ffffff',
+          background: 'var(--zc-surface)',
           width: '100%',
           maxWidth: 480,
           borderTopLeftRadius: 24,
@@ -122,7 +122,7 @@ export function MealReviewModal({
                 className="zc-input"
                 value={item.name}
                 onChange={(e) => updateItemField(idx, 'name', e.target.value)}
-                style={{ marginBottom: 8, background: '#ffffff' }}
+                style={{ marginBottom: 8, background: 'var(--zc-surface)' }}
               />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
                 <div>
@@ -132,7 +132,7 @@ export function MealReviewModal({
                     type="number"
                     value={item.calories}
                     onChange={(e) => updateItemField(idx, 'calories', e.target.value)}
-                    style={{ padding: '6px 8px', background: '#ffffff' }}
+                    style={{ padding: '6px 8px', background: 'var(--zc-surface)' }}
                   />
                 </div>
                 <div>
@@ -142,7 +142,7 @@ export function MealReviewModal({
                     type="number"
                     value={item.carbs_g}
                     onChange={(e) => updateItemField(idx, 'carbs_g', e.target.value)}
-                    style={{ padding: '6px 8px', background: '#ffffff' }}
+                    style={{ padding: '6px 8px', background: 'var(--zc-surface)' }}
                   />
                 </div>
                 <div>
@@ -152,7 +152,7 @@ export function MealReviewModal({
                     type="number"
                     value={item.protein_g}
                     onChange={(e) => updateItemField(idx, 'protein_g', e.target.value)}
-                    style={{ padding: '6px 8px', background: '#ffffff' }}
+                    style={{ padding: '6px 8px', background: 'var(--zc-surface)' }}
                   />
                 </div>
                 <div>
@@ -162,7 +162,7 @@ export function MealReviewModal({
                     type="number"
                     value={item.fat_g}
                     onChange={(e) => updateItemField(idx, 'fat_g', e.target.value)}
-                    style={{ padding: '6px 8px', background: '#ffffff' }}
+                    style={{ padding: '6px 8px', background: 'var(--zc-surface)' }}
                   />
                 </div>
               </div>

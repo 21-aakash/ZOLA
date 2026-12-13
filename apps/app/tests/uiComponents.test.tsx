@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { BottomNavBar } from '../src/components/BottomNavBar';
 import { MacroRing } from '../src/components/MacroRing';
+import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 import { MealCard } from '../src/components/MealCard';
 import { MealLogBar } from '../src/components/MealLogBar';
 import type { MealWithItems } from '../src/lib/supabase/types';
@@ -89,5 +90,28 @@ describe('Core UI components', () => {
     expect(screen.getByText('Profile')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Log meal'));
     expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('toggles light and dark theme on documentElement', () => {
+    function ThemeProbe() {
+      const { theme, toggleTheme } = useTheme();
+      return (
+        <button type="button" onClick={toggleTheme}>
+          {theme}
+        </button>
+      );
+    }
+
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    const btn = screen.getByRole('button');
+    expect(btn).toHaveTextContent('light');
+    fireEvent.click(btn);
+    expect(btn).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });

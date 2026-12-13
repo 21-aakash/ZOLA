@@ -1,6 +1,7 @@
-import { Calendar, Home, LogOut, User, X } from 'lucide-react';
+import { Calendar, Home, LogOut, Moon, Sun, User, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 interface NavDrawerProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface NavDrawerProps {
 export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   if (!open) return null;
 
@@ -41,7 +43,7 @@ export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 280,
-          background: '#ffffff',
+          background: 'var(--zc-surface)',
           height: '100%',
           padding: 'calc(20px + env(safe-area-inset-top)) 16px 24px',
           display: 'flex',
@@ -110,6 +112,14 @@ export function NavDrawer({ open, fullName, email, onClose }: NavDrawerProps) {
               style={navBtnStyle}
             >
               <User size={18} /> My Profile &amp; Goals
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              style={navBtnStyle}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             </button>
           </nav>
         </div>
