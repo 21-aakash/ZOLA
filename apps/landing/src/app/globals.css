@@ -28,21 +28,11 @@ body {
 @keyframes zolaFadeUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes zolaFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
   }
 }
 
@@ -65,16 +55,15 @@ body {
 
 .zola-hero {
   position: relative;
-  min-height: 92vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 22px 20px 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 78% 22%, rgba(24, 164, 158, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 18% 35%, rgba(196, 181, 253, 0.16) 0%, transparent 42%),
-    linear-gradient(180deg, #f3faf9 0%, #e7f4f2 60%, #f6faf9 100%);
+    radial-gradient(circle at 80% 35%, rgba(24, 164, 158, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 18% 40%, rgba(196, 181, 253, 0.18) 0%, transparent 44%),
+    linear-gradient(180deg, #f3faf9 0%, #e7f4f2 72%, #f6faf9 100%);
 }
 
 .zola-hero-grid {
@@ -122,7 +111,6 @@ body {
   color: var(--zola-ink-muted);
   font-size: 14px;
   font-weight: 500;
-  transition: color 0.15s ease;
 }
 
 .zola-nav-links a:hover {
@@ -143,12 +131,6 @@ body {
   border: 1px solid var(--zola-border);
   box-shadow: 0 4px 16px rgba(18, 24, 23, 0.06);
   white-space: nowrap;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.zola-get-started:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(18, 24, 23, 0.1);
 }
 
 .zola-get-started-dot {
@@ -167,9 +149,9 @@ body {
   position: relative;
   z-index: 5;
   max-width: 980px;
-  margin-top: 52px;
+  margin-top: 48px;
   text-align: center;
-  animation: zolaFadeUp 0.65s ease-out both;
+  animation: zolaFadeUp 0.6s ease-out both;
 }
 
 .zola-hero-title {
@@ -178,7 +160,7 @@ body {
   font-size: clamp(2.2rem, 5vw, 4.35rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   color: var(--zola-ink);
 }
 
@@ -194,11 +176,11 @@ body {
 }
 
 .zola-hero-sub {
-  font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+  font-size: clamp(0.95rem, 1.8vw, 1.06rem);
   line-height: 1.6;
   color: var(--zola-ink-muted);
   max-width: 560px;
-  margin: 0 auto 26px;
+  margin: 0 auto 24px;
 }
 
 .zola-store-row {
@@ -218,13 +200,12 @@ body {
   padding: 10px 18px;
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(23, 25, 24, 0.16);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
   text-align: left;
+  transition: transform 0.16s ease;
 }
 
 .zola-store-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(23, 25, 24, 0.22);
 }
 
 .zola-store-small {
@@ -242,44 +223,111 @@ body {
   line-height: 1.15;
 }
 
-.zola-phone-wrap {
+/* === 3-Phone Showcase (Curely-inspired geometry) === */
+.zola-showcase {
   position: relative;
   z-index: 5;
-  margin-top: 38px;
   width: 100%;
-  max-width: 310px;
-  max-height: 410px;
-  overflow: hidden;
+  max-width: 920px;
+  margin: 40px auto 0;
   display: flex;
   justify-content: center;
-  animation: zolaFadeUp 0.8s ease-out 0.12s both;
+  align-items: flex-end;
 }
 
-.zola-phone-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 18px 36px rgba(18, 24, 23, 0.18));
-  animation: zolaFloat 5.5s ease-in-out infinite;
-}
-
-.zola-phone-notch {
-  width: 82px;
-  height: 20px;
-  background: #121817;
-  border-radius: 999px;
-  margin: 0 auto 12px;
-}
-
-.zola-scan-box {
-  position: relative;
-  border-radius: 18px;
+.zola-showcase.is-hero {
+  max-height: 390px;
   overflow: hidden;
-  aspect-ratio: 1 / 0.88;
+  padding-top: 8px;
+}
+
+.zola-showcase.is-full {
+  padding: 12px 0 20px;
+  align-items: center;
+}
+
+.zola-device {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.zola-device-center {
+  width: 280px;
+  z-index: 4;
+}
+
+.zola-device-side {
+  width: 244px;
+  z-index: 2;
+  margin-bottom: -24px;
+}
+
+.zola-device-left {
+  margin-right: -34px;
+}
+
+.zola-device-right {
+  margin-left: -34px;
+}
+
+.zola-bezel {
+  background: #1b1e23;
+  border-radius: 38px;
+  padding: 8px;
+  box-shadow: 0 20px 50px rgba(18, 24, 23, 0.18);
+  border: 2px solid #30353d;
+}
+
+.zola-bezel-dark {
+  background: #14171a;
+}
+
+.zola-island {
+  width: 72px;
+  height: 18px;
+  background: #0d0f12;
+  border-radius: 999px;
+  margin: 4px auto 8px;
+}
+
+.zola-screen {
+  background: #f6f7f9;
+  color: #14171a;
+  border-radius: 30px;
+  padding: 8px 10px 12px;
+  min-height: 410px;
+}
+
+.zola-screen-dark {
+  background: #0e1114;
+  color: #f3f5f7;
+}
+
+.zola-status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 6px 6px;
+  opacity: 0.75;
+}
+
+.zola-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
-.zola-scan-img {
+.zola-dark-scan {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 1 / 0.85;
+  margin-bottom: 10px;
+}
+
+.zola-dark-scan img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -292,34 +340,285 @@ body {
   right: 6%;
   height: 2px;
   background: linear-gradient(90deg, transparent, #2dd4bf, #ffffff, #2dd4bf, transparent);
-  box-shadow: 0 0 12px rgba(45, 212, 191, 0.9);
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.9);
   animation: zolaScanSweep 2.8s ease-in-out infinite;
 }
 
-.zola-scan-pill {
+.zola-scan-tag {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  background: rgba(18, 24, 23, 0.72);
-  backdrop-filter: blur(6px);
+  top: 8px;
+  left: 8px;
+  background: rgba(14, 17, 20, 0.75);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 999px;
 }
 
-.zola-phone-result {
-  background: #f4faf8;
-  border: 1px solid var(--zola-border);
+.zola-dark-card {
+  background: #171b20;
+  border: 1px solid #2b323c;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.zola-app-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.zola-mini-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.zola-date-pill {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.zola-week-row {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.zola-day {
+  padding: 3px 0;
+  border-radius: 999px;
+}
+
+.zola-day.active {
+  background: #18a49e;
+  color: #ffffff;
+}
+
+.zola-cal-card {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
   border-radius: 14px;
   padding: 10px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 7px;
+}
+
+.zola-ring-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #eceef2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.zola-macro-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.zola-macro-mini {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.zola-macro-mini strong {
+  display: block;
+  font-size: 11px;
+}
+
+.zola-macro-mini span {
+  display: block;
+  font-size: 8px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.zola-mini-ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid #eceef2;
+  margin: 0 auto;
+}
+
+.zola-meal-mini {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.zola-bottom-dock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zola-dock-pill {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 999px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-around;
+  font-size: 9px;
+  color: #6b7280;
+}
+
+.zola-dock-pill .active {
+  color: #14171a;
+  font-weight: 700;
+}
+
+.zola-dock-plus {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #14171a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.zola-space-card {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+}
+
+.zola-space-card.is-live {
+  border-color: #18a49e;
+  background: #f2fbfa;
+}
+
+.zola-space-card strong {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.zola-space-card p {
+  margin: 2px 0 0;
+  font-size: 9px;
+  color: #6b7280;
+}
+
+.zola-space-tag {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e2f5f2;
+  color: #11827d;
+}
+
+.zola-space-tag.soon {
+  background: #f1f3f6;
+  color: #6b7280;
+}
+
+.zola-float-badge {
+  position: absolute;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--zola-border);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 28px rgba(18, 24, 23, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 12px;
 }
 
+.zola-float-left {
+  left: 16px;
+  bottom: 96px;
+}
+
+.zola-float-left strong {
+  display: block;
+  font-size: 12px;
+}
+
+.zola-float-left span {
+  font-size: 11px;
+  color: var(--zola-ink-muted);
+}
+
+.zola-float-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--zola-teal);
+  flex-shrink: 0;
+}
+
+.zola-float-right {
+  right: 16px;
+  bottom: 112px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.zola-float-pill {
+  background: var(--zola-teal);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.zola-float-sub {
+  font-size: 11px;
+  color: var(--zola-ink-muted);
+}
+
+/* === Sections === */
 .zola-section {
   max-width: 1080px;
   margin: 0 auto;
@@ -353,12 +652,6 @@ body {
   border: 1px solid var(--zola-border);
   border-radius: 20px;
   padding: 22px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.zola-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(18, 24, 23, 0.06);
 }
 
 .zola-badge {
@@ -400,33 +693,27 @@ body {
   color: var(--zola-ink-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zola-hero-content,
-  .zola-phone-wrap,
-  .zola-phone,
-  .zola-scan-line {
-    animation: none;
-  }
-}
-
 @media (max-width: 900px) {
   .zola-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .zola-float-badge {
+    display: none;
+  }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .zola-nav-links {
     display: none;
   }
 
-  .zola-hero {
-    min-height: auto;
-    padding: 16px 16px 0;
+  .zola-device-side {
+    display: none;
   }
 
-  .zola-hero-content {
-    margin-top: 30px;
+  .zola-device-center {
+    width: 270px;
   }
 
   .zola-grid-4 {

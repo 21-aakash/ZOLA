@@ -1,3 +1,5 @@
+import { PhoneShowcase } from '../components/PhoneShowcase';
+
 export default function HomePage() {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://127.0.0.1:5173';
 
@@ -20,8 +22,8 @@ export default function HomePage() {
 
           <div className="zola-nav-links">
             <a href="#product">Product</a>
+            <a href="#screenshots">Screenshots</a>
             <a href="#use-cases">Use Cases</a>
-            <a href="#about">About</a>
           </div>
 
           <a href={appUrl} className="zola-get-started">
@@ -38,9 +40,9 @@ export default function HomePage() {
           </h1>
 
           <p className="zola-hero-sub">
-            I can track your meals and macros by text or photo today, and help
-            you plan your day, check in on your mood, and log workouts as we
-            grow together.
+            Start with effortless AI calorie &amp; macro tracking by text or
+            photo today—and grow with ZOLA into daily planning, gym
+            consistency, second-brain links, and mental wellbeing.
           </p>
 
           <div className="zola-store-row">
@@ -66,20 +68,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="zola-phone-wrap" aria-hidden="true">
-          <img
-            src="/zola-phone-preview.png"
-            alt="ZOLA mobile app preview"
-            className="zola-phone-img"
-          />
-        </div>
+        <PhoneShowcase variant="hero" />
       </section>
 
       <section id="use-cases" className="zola-section">
         <h2 className="zola-section-title">One calm assistant, built in stages</h2>
         <p className="zola-section-sub">
           Starting with effortless AI nutrition tracking—expanding thoughtfully
-          into everyday wellness and productivity.
+          into habits, workouts, second-brain planning, and wellbeing.
         </p>
 
         <div className="zola-grid-4">
@@ -94,64 +90,40 @@ export default function HomePage() {
 
           <div className="zola-card">
             <span className="zola-badge zola-badge-soon">Coming Next</span>
-            <h3>Mental Health &amp; Mood</h3>
+            <h3>Gym &amp; Consistency</h3>
             <p>
-              Quick, zero-guilt daily mood check-ins and gentle reflection notes
-              to spot patterns over weeks.
+              Follow your preferred exercise plan, track workout consistency,
+              and get calm AI guidance.
             </p>
           </div>
 
           <div className="zola-card">
             <span className="zola-badge zola-badge-soon">Coming Next</span>
-            <h3>Plan My Day</h3>
+            <h3>Productivity &amp; Brain</h3>
             <p>
-              Turn scattered thoughts into a calm, realistic daily plan without
-              overwhelming task lists.
+              Plan your day, manage work to-dos, save links, and organize your
+              personal ontology in one place.
             </p>
           </div>
 
           <div className="zola-card">
             <span className="zola-badge zola-badge-soon">Coming Next</span>
-            <h3>Gym &amp; Movement</h3>
+            <h3>Wellbeing &amp; Medical</h3>
             <p>
-              Log workouts in plain language alongside your meals to see your
-              full energy balance.
+              Mental wellbeing spaces and a calm medical assistant to help
+              interpret reports and daily health context.
             </p>
           </div>
         </div>
       </section>
 
-      <section id="about" className="zola-section" style={{ paddingTop: 0 }}>
-        <div
-          className="zola-card"
-          style={{
-            textAlign: 'center',
-            padding: '36px 24px',
-            background: '#ffffff',
-          }}
-        >
-          <h2 style={{ margin: '0 0 10px', fontSize: 24, fontFamily: 'var(--font-serif)' }}>
-            Ready to try ZOLA?
-          </h2>
-          <p
-            style={{
-              margin: '0 auto 20px',
-              maxWidth: 460,
-              color: 'var(--zola-ink-muted)',
-              fontSize: 14,
-              lineHeight: 1.6,
-            }}
-          >
-            Start with AI calorie &amp; macro tracking in your browser or on
-            Android.
-          </p>
-          <a href={appUrl} className="zola-get-started">
-            <span>Open Web App</span>
-            <span className="zola-get-started-dot" aria-hidden="true">
-              ↗
-            </span>
-          </a>
-        </div>
+      <section id="screenshots" className="zola-section" style={{ paddingTop: 10 }}>
+        <h2 className="zola-section-title">See ZOLA in action</h2>
+        <p className="zola-section-sub">
+          Crisp light &amp; dark mode, 1-tap week navigation, and AI meal
+          scanning built for mobile and web.
+        </p>
+        <PhoneShowcase variant="full" />
       </section>
 
       <footer className="zola-footer">
