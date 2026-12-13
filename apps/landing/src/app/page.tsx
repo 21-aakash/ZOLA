@@ -36,13 +36,13 @@ export default function HomePage() {
 
         <div className="zola-hero-content">
           <h1 className="zola-hero-title">
-            Hi, I&apos;m ZOLA. Your Personal <em>AI Companion</em>
+            Track What Builds <em>Your Best Life</em>
           </h1>
 
           <p className="zola-hero-sub">
-            Start with AI calorie and macro tracking by text or photo today,
-            and grow with ZOLA into daily planning, gym consistency,
-            second-brain links, and mental wellbeing.
+            One focused system for builders and strivers. Log meals and macros
+            by text or photo today, and expand into gym consistency, daily
+            planning, and mental clarity in one place.
           </p>
 
           <div className="zola-store-row">
@@ -72,10 +72,10 @@ export default function HomePage() {
       </section>
 
       <section id="use-cases" className="zola-section">
-        <h2 className="zola-section-title">One calm assistant, built in stages</h2>
+        <h2 className="zola-section-title">Built for the daily grind, in stages</h2>
         <p className="zola-section-sub">
-          Starting with AI nutrition tracking, and expanding thoughtfully into
-          habits, workouts, second-brain planning, and wellbeing.
+          Start with effortless nutrition tracking, then bring your workouts,
+          work tasks, saved links, and health into one system.
         </p>
 
         <div className="zola-grid-4">
@@ -133,7 +133,7 @@ export default function HomePage() {
               </span>
             </div>
             <p style={{ margin: '8px 0 0', maxWidth: 300, lineHeight: 1.5 }}>
-              Your calm personal AI companion for nutrition, habits, and daily clarity.
+              One focused system to track your health, habits, and work.
             </p>
           </div>
 

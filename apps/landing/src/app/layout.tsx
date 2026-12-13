@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ZOLA — Your Personal AI Companion',
+  title: 'ZOLA | Track What Builds Your Best Life',
   description:
-    'Track calories and macros by text or photo today, and grow with ZOLA into mental wellness, daily planning, and gym tracking.',
+    'Built for people tracking their health, habits, and work in one focused place. Start with AI calorie and macro tracking today.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
