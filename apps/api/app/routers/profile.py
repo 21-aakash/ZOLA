@@ -1,8 +1,10 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+from ..db import UserProfile, get_db
 from ..nutrition import ActivityLevel, GoalType, Sex
-from ..supabase_client import AuthUser, SupabaseGateway, get_current_user, get_supabase
+from ..supabase_client import AuthUser, get_current_user
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
 
@@ -21,32 +23,48 @@ class ProfileGoalsPayload(BaseModel):
     target_fat_g: int = Field(ge=0)
 
 
+def _serialize_profile(row: UserProfile) -> dict:
+    return {
+        "user_id": row.user_id,
+        "full_name": row.full_name,
+        "sex": row.sex,
+        "age": row.age,
+        "height_cm": row.height_cm,
+        "weight_kg": row.weight_kg,
+        "activity_level": row.activity_level,
+        "goal": row.goal,
+        "target_calories": row.target_calories,
+        "target_carbs_g": row.target_carbs_g,
+        "target_protein_g": row.target_protein_g,
+        "target_fat_g": row.target_fat_g,
+        "updated_at": row.updated_at.isoformat(),
+    }
+
+
 @router.get("/goals")
 async def get_goals(
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
-    rows = await supabase.rest_get(
-        "user_profiles",
-        params={"user_id": f"eq.{user.id}", "select": "*"},
-    )
-    return {"profile": rows[0] if rows else None}
+    row = db.get(UserProfile, user.id)
+    return {"profile": _serialize_profile(row) if row else None}
 
 
 @router.put("/goals")
 async def upsert_goals(
     body: ProfileGoalsPayload,
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
-    row = {
-        "user_id": user.id,
-        **body.model_dump(),
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-    }
-    saved = await supabase.rest_post(
-        "user_profiles",
-        payload=row,
-        prefer="resolution=merge-duplicates,return=representation",
-    )
-    return {"profile": saved[0] if saved else row}
+    row = db.get(UserProfile, user.id)
+    now = datetime.now(timezone.utc)
+    if row is None:
+        row = UserProfile(user_id=user.id, **body.model_dump(), updated_at=now)
+        db.add(row)
+    else:
+        for k, v in body.model_dump().items():
+            setattr(row, k, v)
+        row.updated_at = now
+    db.commit()
+    db.refresh(row)
+    return {"profile": _serialize_profile(row)}

@@ -6,6 +6,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from ..ai_client import (
     AnalyzedItem,
     AnalyzeMealRequest,
@@ -15,6 +17,7 @@ from ..ai_client import (
     recompute_totals,
 )
 from ..config import Settings, get_settings
+from ..db import Meal, MealItem, get_db
 from ..rate_limit import limiter
 from ..supabase_client import AuthUser, SupabaseGateway, get_current_user, get_supabase
 
@@ -37,6 +40,37 @@ class UpdateMealBody(BaseModel):
     title: str = Field(min_length=1)
     log_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     items: list[AnalyzedItem] = Field(min_length=1)
+
+
+def _serialize_meal(meal: Meal) -> dict:
+    return {
+        "id": meal.id,
+        "user_id": meal.user_id,
+        "log_date": meal.log_date,
+        "input_type": meal.input_type,
+        "raw_text": meal.raw_text,
+        "image_url": meal.image_url,
+        "title": meal.title,
+        "total_calories": meal.total_calories,
+        "total_carbs_g": meal.total_carbs_g,
+        "total_protein_g": meal.total_protein_g,
+        "total_fat_g": meal.total_fat_g,
+        "nutrition_note": meal.nutrition_note,
+        "logged_at": meal.logged_at.isoformat(),
+        "meal_items": [
+            {
+                "id": it.id,
+                "meal_id": it.meal_id,
+                "name": it.name,
+                "estimated_grams": it.estimated_grams,
+                "calories": it.calories,
+                "carbs_g": it.carbs_g,
+                "protein_g": it.protein_g,
+                "fat_g": it.fat_g,
+            }
+            for it in meal.meal_items
+        ],
+    }
 
 
 @router.post("/analyze", response_model=AnalyzeMealResponse)
@@ -66,37 +100,33 @@ async def analyze_meal_endpoint(
 async def list_meals(
     date: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"),
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
-    meals = await supabase.rest_get(
-        "meals",
-        params={
-            "user_id": f"eq.{user.id}",
-            "log_date": f"eq.{date}",
-            "select": "*,meal_items(*)",
-            "order": "logged_at.desc",
-        },
+    stmt = (
+        select(Meal)
+        .where(Meal.user_id == user.id, Meal.log_date == date)
+        .order_by(Meal.logged_at.desc())
     )
-    return {"meals": meals}
+    rows = db.scalars(stmt).all()
+    return {"meals": [_serialize_meal(m) for m in rows]}
 
 
 @router.get("/history-dates")
 async def list_logged_dates(
     month: str = Query(..., pattern=r"^\d{4}-\d{2}$"),
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
     year, mon = map(int, month.split("-"))
     last_day = calendar.monthrange(year, mon)[1]
-    rows = await supabase.rest_get(
-        "meals",
-        params={
-            "user_id": f"eq.{user.id}",
-            "and": f"(log_date.gte.{month}-01,log_date.lte.{month}-{last_day:02d})",
-            "select": "log_date",
-        },
+    start_date = f"{month}-01"
+    end_date = f"{month}-{last_day:02d}"
+    stmt = (
+        select(Meal.log_date)
+        .where(Meal.user_id == user.id, Meal.log_date >= start_date, Meal.log_date <= end_date)
+        .distinct()
     )
-    dates = sorted({r["log_date"] for r in rows})
+    dates = sorted(db.scalars(stmt).all())
     return {"dates": dates}
 
 
@@ -104,6 +134,7 @@ async def list_logged_dates(
 async def create_meal_endpoint(
     body: CreateMealBody,
     user: AuthUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
     supabase: SupabaseGateway = Depends(get_supabase),
 ):
     stored_image_url = body.image_url
@@ -119,37 +150,34 @@ async def create_meal_endpoint(
         )
 
     totals = recompute_totals(body.items)
-    inserted_meals = await supabase.rest_post(
-        "meals",
-        payload={
-            "user_id": user.id,
-            "log_date": body.log_date,
-            "input_type": body.input_type,
-            "raw_text": body.raw_text,
-            "image_url": stored_image_url,
-            "title": body.title,
-            "total_calories": totals.calories,
-            "total_carbs_g": totals.carbs_g,
-            "total_protein_g": totals.protein_g,
-            "total_fat_g": totals.fat_g,
-            "nutrition_note": body.nutrition_note,
-        },
+    meal = Meal(
+        user_id=user.id,
+        log_date=body.log_date,
+        input_type=body.input_type,
+        raw_text=body.raw_text,
+        image_url=stored_image_url,
+        title=body.title,
+        total_calories=totals.calories,
+        total_carbs_g=totals.carbs_g,
+        total_protein_g=totals.protein_g,
+        total_fat_g=totals.fat_g,
+        nutrition_note=body.nutrition_note,
+        meal_items=[
+            MealItem(
+                name=it.name,
+                estimated_grams=it.estimated_grams,
+                calories=it.calories,
+                carbs_g=it.carbs_g,
+                protein_g=it.protein_g,
+                fat_g=it.fat_g,
+            )
+            for it in body.items
+        ],
     )
-    meal = inserted_meals[0]
-    item_rows = [
-        {
-            "meal_id": meal["id"],
-            "name": it.name,
-            "estimated_grams": it.estimated_grams,
-            "calories": it.calories,
-            "carbs_g": it.carbs_g,
-            "protein_g": it.protein_g,
-            "fat_g": it.fat_g,
-        }
-        for it in body.items
-    ]
-    inserted_items = await supabase.rest_post("meal_items", payload=item_rows)
-    return {"meal": {**meal, "meal_items": inserted_items}}
+    db.add(meal)
+    db.commit()
+    db.refresh(meal)
+    return {"meal": _serialize_meal(meal)}
 
 
 @router.patch("/{meal_id}")
@@ -157,51 +185,43 @@ async def update_meal_endpoint(
     meal_id: str,
     body: UpdateMealBody,
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
-    totals = recompute_totals(body.items)
-    patch: dict = {
-        "title": body.title,
-        "total_calories": totals.calories,
-        "total_carbs_g": totals.carbs_g,
-        "total_protein_g": totals.protein_g,
-        "total_fat_g": totals.fat_g,
-    }
-    if body.log_date:
-        patch["log_date"] = body.log_date
-
-    updated = await supabase.rest_patch(
-        "meals",
-        params={"id": f"eq.{meal_id}", "user_id": f"eq.{user.id}"},
-        payload=patch,
-    )
-    if not updated:
+    meal = db.scalar(select(Meal).where(Meal.id == meal_id, Meal.user_id == user.id))
+    if meal is None:
         raise HTTPException(status_code=404, detail="Meal not found.")
 
-    await supabase.rest_delete("meal_items", params={"meal_id": f"eq.{meal_id}"})
-    item_rows = [
-        {
-            "meal_id": meal_id,
-            "name": it.name,
-            "estimated_grams": it.estimated_grams,
-            "calories": it.calories,
-            "carbs_g": it.carbs_g,
-            "protein_g": it.protein_g,
-            "fat_g": it.fat_g,
-        }
+    totals = recompute_totals(body.items)
+    meal.title = body.title
+    if body.log_date:
+        meal.log_date = body.log_date
+    meal.total_calories = totals.calories
+    meal.total_carbs_g = totals.carbs_g
+    meal.total_protein_g = totals.protein_g
+    meal.total_fat_g = totals.fat_g
+    meal.meal_items = [
+        MealItem(
+            name=it.name,
+            estimated_grams=it.estimated_grams,
+            calories=it.calories,
+            carbs_g=it.carbs_g,
+            protein_g=it.protein_g,
+            fat_g=it.fat_g,
+        )
         for it in body.items
     ]
-    inserted_items = await supabase.rest_post("meal_items", payload=item_rows)
-    return {"meal": {**updated[0], "meal_items": inserted_items}}
+    db.commit()
+    db.refresh(meal)
+    return {"meal": _serialize_meal(meal)}
 
 
 @router.delete("/{meal_id}", status_code=204)
 async def delete_meal_endpoint(
     meal_id: str,
     user: AuthUser = Depends(get_current_user),
-    supabase: SupabaseGateway = Depends(get_supabase),
+    db: Session = Depends(get_db),
 ):
-    await supabase.rest_delete(
-        "meals",
-        params={"id": f"eq.{meal_id}", "user_id": f"eq.{user.id}"},
-    )
+    meal = db.scalar(select(Meal).where(Meal.id == meal_id, Meal.user_id == user.id))
+    if meal is not None:
+        db.delete(meal)
+        db.commit()
