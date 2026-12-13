@@ -12,9 +12,10 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { MacroRing } from '../components/MacroRing';
 import { MealCard } from '../components/MealCard';
-import { MealLogBar } from '../components/MealLogBar';
+import { BottomNavBar } from '../components/BottomNavBar';
 import { MealReviewModal } from '../components/MealReviewModal';
 import { NavDrawer } from '../components/NavDrawer';
+import { QuickLogSheet } from '../components/QuickLogSheet';
 import { WeekCalendarStrip } from '../components/WeekCalendarStrip';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -59,6 +60,7 @@ export function DashboardPage() {
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
 
   const [meals, setMeals] = useState<MealWithItems[]>([]);
   const [loggedDates, setLoggedDates] = useState<string[]>([]);
@@ -316,17 +318,15 @@ export function DashboardPage() {
         {calendarExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>
 
-      {calendarExpanded && (
-        <WeekCalendarStrip
-          selectedDate={selectedDate}
-          onSelectDate={(d) => {
-            setSelectedDate(d);
-            setCalendarExpanded(false);
-          }}
-          loggedDates={loggedDates}
-          expanded={true}
-        />
-      )}
+      <WeekCalendarStrip
+        selectedDate={selectedDate}
+        onSelectDate={(d) => {
+          setSelectedDate(d);
+          setCalendarExpanded(false);
+        }}
+        loggedDates={loggedDates}
+        expanded={calendarExpanded}
+      />
 
       {/* Hero Calories Card */}
       <div
@@ -498,8 +498,12 @@ export function DashboardPage() {
         ))
       )}
 
-      <MealLogBar
+      <BottomNavBar onAddClick={() => setQuickLogOpen(true)} />
+
+      <QuickLogSheet
+        open={quickLogOpen}
         analyzing={analyzing}
+        onClose={() => setQuickLogOpen(false)}
         onSubmitText={handleAnalyzeText}
         onSubmitPhoto={handleAnalyzePhoto}
       />

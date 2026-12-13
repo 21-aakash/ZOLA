@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { BottomNavBar } from '../src/components/BottomNavBar';
 import { MacroRing } from '../src/components/MacroRing';
 import { MealCard } from '../src/components/MealCard';
 import { MealLogBar } from '../src/components/MealLogBar';
@@ -72,5 +74,20 @@ describe('Core UI components', () => {
     fireEvent.submit(input.closest('form')!);
 
     expect(onSubmitText).toHaveBeenCalledWith('2 eggs and toast');
+  });
+
+  it('renders BottomNavBar tabs and triggers + action', () => {
+    const onAdd = vi.fn();
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <BottomNavBar onAddClick={onAdd} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.getByText('History')).toBeInTheDocument();
+    expect(screen.getByText('Profile')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Log meal'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
   });
 });

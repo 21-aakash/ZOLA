@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BottomNavBar } from '../components/BottomNavBar';
 import { useAuth } from '../context/AuthContext';
 import {
   calculateDailyTargets,
@@ -340,6 +341,8 @@ export function OnboardingPage({ isSettings = false }: { isSettings?: boolean })
           {saving ? 'Saving...' : 'Save Goals'}
         </button>
       </form>
+
+      {isSettings && <BottomNavBar onAddClick={() => navigate('/dashboard')} />}
     </div>
   );
 }

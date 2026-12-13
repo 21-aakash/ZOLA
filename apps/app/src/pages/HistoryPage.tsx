@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BottomNavBar } from '../components/BottomNavBar';
 import { MealCard } from '../components/MealCard';
 import { MealReviewModal } from '../components/MealReviewModal';
 import { WeekCalendarStrip } from '../components/WeekCalendarStrip';
@@ -177,6 +178,8 @@ export function HistoryPage() {
           onSave={handleSaveEdit}
         />
       )}
+
+      <BottomNavBar onAddClick={() => navigate('/dashboard')} />
     </div>
   );
 }
