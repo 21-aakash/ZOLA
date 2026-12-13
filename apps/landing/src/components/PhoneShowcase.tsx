@@ -67,7 +67,6 @@ export function PhoneShowcase({ variant = 'hero' }: PhoneShowcaseProps) {
               </div>
               <div style={{ display: 'flex', gap: 4 }}>
                 <span className="zola-mini-ico">☾</span>
-                <span className="zola-mini-ico">↻</span>
                 <span className="zola-mini-ico">⊞</span>
               </div>
             </div>
