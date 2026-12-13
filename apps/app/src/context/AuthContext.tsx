@@ -6,9 +6,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { getStoredToken, isApiConfigured, setStoredToken } from '../lib/api/client';
 import { fetchCurrentUser, type AuthUser } from '../lib/auth/authService';
+import { DEMO_USER, demoGetProfile, isDemoMode, setDemoMode } from '../lib/demo/demoStore';
 import { getUserProfile } from '../lib/profile/profileService';
+import { clearQueryCache } from '../lib/query/queryClient';
 import type { UserProfileRow } from '../lib/supabase/types';
 
 interface AuthContextValue {
@@ -17,6 +20,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   profile: UserProfileRow | null;
   setSessionUser: (user: AuthUser, token: string) => Promise<void>;
+  enterDemoMode: () => void;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -27,11 +31,13 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   profile: null,
   setSessionUser: async () => {},
+  enterDemoMode: () => {},
   logout: () => {},
   refreshProfile: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const configured = isApiConfigured();
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -55,13 +61,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refreshProfile],
   );
 
-  const logout = useCallback(() => {
-    setStoredToken(null);
-    setUser(null);
-    setProfile(null);
+  const enterDemoMode = useCallback(() => {
+    setDemoMode(true);
+    setUser(DEMO_USER);
+    setProfile(demoGetProfile());
   }, []);
 
+  const logout = useCallback(() => {
+    setDemoMode(false);
+    setStoredToken(null);
+    clearQueryCache(queryClient);
+    setUser(null);
+    setProfile(null);
+  }, [queryClient]);
+
   useEffect(() => {
+    if (isDemoMode()) {
+      setUser(DEMO_USER);
+      setProfile(demoGetProfile());
+      setLoading(false);
+      return;
+    }
+
     const token = getStoredToken();
     if (!token) {
       setLoading(false);
@@ -88,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         profile,
         setSessionUser,
+        enterDemoMode,
         logout,
         refreshProfile,
       }}

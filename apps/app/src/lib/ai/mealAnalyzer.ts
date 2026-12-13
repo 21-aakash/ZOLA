@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ApiError, apiFetch } from '../api/client';
+import { demoAnalyzeMeal, isDemoMode } from '../demo/demoStore';
 
 export const AnalyzedMealItemSchema = z.object({
   name: z.string().min(1),
@@ -83,6 +84,9 @@ export function parseAndValidateAnalysis(raw: unknown): AnalyzeMealResponse {
 export async function analyzeMeal(
   request: AnalyzeMealRequest,
 ): Promise<AnalyzeMealResponse> {
+  if (isDemoMode()) {
+    return demoAnalyzeMeal(request);
+  }
   try {
     const data = await apiFetch<unknown>('/api/meals/analyze', {
       method: 'POST',

@@ -3,7 +3,7 @@ import calendar
 import re
 import uuid
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from ..ai_client import (
@@ -15,6 +15,7 @@ from ..ai_client import (
     recompute_totals,
 )
 from ..config import Settings, get_settings
+from ..rate_limit import limiter
 from ..supabase_client import AuthUser, SupabaseGateway, get_current_user, get_supabase
 
 router = APIRouter(prefix="/api/meals", tags=["meals"])
@@ -39,7 +40,9 @@ class UpdateMealBody(BaseModel):
 
 
 @router.post("/analyze", response_model=AnalyzeMealResponse)
+@limiter.limit("10/minute")
 async def analyze_meal_endpoint(
+    request: Request,
     body: AnalyzeMealRequest,
     _user: AuthUser = Depends(get_current_user),
     settings: Settings = Depends(get_settings),

@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, EmailStr, Field
+from ..rate_limit import limiter
 from ..supabase_client import AuthUser, SupabaseGateway, get_current_user, get_supabase
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -22,7 +23,12 @@ class SessionOut(BaseModel):
 
 
 @router.post("/signup", response_model=SessionOut)
-async def signup(body: SignUpBody, supabase: SupabaseGateway = Depends(get_supabase)):
+@limiter.limit("5/minute")
+async def signup(
+    request: Request,
+    body: SignUpBody,
+    supabase: SupabaseGateway = Depends(get_supabase),
+):
     data = await supabase.sign_up(body.name.strip(), body.email, body.password)
     token = data.get("access_token") or (data.get("session") or {}).get("access_token", "")
     user = data.get("user") or {}
@@ -37,7 +43,12 @@ async def signup(body: SignUpBody, supabase: SupabaseGateway = Depends(get_supab
 
 
 @router.post("/login", response_model=SessionOut)
-async def login(body: LoginBody, supabase: SupabaseGateway = Depends(get_supabase)):
+@limiter.limit("5/minute")
+async def login(
+    request: Request,
+    body: LoginBody,
+    supabase: SupabaseGateway = Depends(get_supabase),
+):
     data = await supabase.sign_in(body.email, body.password)
     user = data.get("user") or {}
     return SessionOut(

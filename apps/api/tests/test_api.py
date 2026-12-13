@@ -60,6 +60,36 @@ def test_health_endpoint():
     assert resp.json() == {"status": "ok"}
 
 
+def test_health_db_returns_503_when_unconfigured():
+    resp = client.get("/api/health/db")
+    assert resp.status_code == 503
+    assert resp.json() == {"status": "error", "db": "unavailable"}
+
+
+def test_health_db_returns_200_when_connected():
+    app.dependency_overrides[get_supabase] = lambda: FakeSupabase()
+    resp = client.get("/api/health/db")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok", "db": "connected"}
+
+
+def test_rate_limit_enforces_429_on_auth_login():
+    for _ in range(5):
+        resp = client.post(
+            "/api/auth/login",
+            json={"email": "a@example.com", "password": "password123"},
+            headers={"X-Forwarded-For": "203.0.113.99"},
+        )
+        assert resp.status_code in (401, 503)
+
+    limited = client.post(
+        "/api/auth/login",
+        json={"email": "a@example.com", "password": "password123"},
+        headers={"X-Forwarded-For": "203.0.113.99"},
+    )
+    assert limited.status_code == 429
+
+
 def test_requires_auth_for_protected_routes():
     app.dependency_overrides.clear()
     resp = client.get("/api/profile/goals")

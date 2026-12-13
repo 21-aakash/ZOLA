@@ -1,5 +1,13 @@
 import type { AnalyzedMealItem } from '../ai/mealAnalyzer';
 import { apiFetch } from '../api/client';
+import {
+  demoCreateMeal,
+  demoDeleteMeal,
+  demoGetLoggedDatesForMonth,
+  demoGetMealsByDate,
+  demoUpdateMeal,
+  isDemoMode,
+} from '../demo/demoStore';
 import type { InputType, MealWithItems } from '../supabase/types';
 
 export interface DailyMacroTotals {
@@ -37,6 +45,7 @@ export async function getMealsByDate(
   _userId: string,
   logDate: string,
 ): Promise<MealWithItems[]> {
+  if (isDemoMode()) return demoGetMealsByDate(logDate);
   const res = await apiFetch<{ meals: MealWithItems[] }>(
     `/api/meals?date=${encodeURIComponent(logDate)}`,
   );
@@ -47,6 +56,7 @@ export async function getLoggedDatesForMonth(
   _userId: string,
   yearMonth: string,
 ): Promise<string[]> {
+  if (isDemoMode()) return demoGetLoggedDatesForMonth(yearMonth);
   const res = await apiFetch<{ dates: string[] }>(
     `/api/meals/history-dates?month=${encodeURIComponent(yearMonth)}`,
   );
@@ -57,6 +67,7 @@ export async function createMeal(
   _userId: string,
   input: CreateMealInput,
 ): Promise<MealWithItems> {
+  if (isDemoMode()) return demoCreateMeal(input);
   const res = await apiFetch<{ meal: MealWithItems }>('/api/meals', {
     method: 'POST',
     body: JSON.stringify(input),
@@ -68,6 +79,10 @@ export async function updateMeal(
   mealId: string,
   updates: { title: string; log_date?: string; items: AnalyzedMealItem[] },
 ): Promise<void> {
+  if (isDemoMode()) {
+    demoUpdateMeal(mealId, updates);
+    return;
+  }
   await apiFetch(`/api/meals/${encodeURIComponent(mealId)}`, {
     method: 'PATCH',
     body: JSON.stringify(updates),
@@ -75,6 +90,10 @@ export async function updateMeal(
 }
 
 export async function deleteMeal(mealId: string): Promise<void> {
+  if (isDemoMode()) {
+    demoDeleteMeal(mealId);
+    return;
+  }
   await apiFetch(`/api/meals/${encodeURIComponent(mealId)}`, {
     method: 'DELETE',
   });

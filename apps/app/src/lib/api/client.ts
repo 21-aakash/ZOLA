@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'zola_access_token';
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 export function getApiBaseUrl(): string {
   const envUrl = import.meta.env.VITE_API_URL as string | undefined;
@@ -41,20 +42,40 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit & { timeoutMs?: number } = {},
+): Promise<T> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchInit } = init;
   const token = getStoredToken();
-  const headers = new Headers(init.headers);
-  if (!headers.has('Content-Type') && init.body) {
+  const headers = new Headers(fetchInit.headers);
+  if (!headers.has('Content-Type') && fetchInit.body && !(fetchInit.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const resp = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...init,
-    headers,
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let resp: Response;
+  try {
+    resp = await fetch(`${getApiBaseUrl()}${path}`, {
+      ...fetchInit,
+      headers,
+      signal: fetchInit.signal ?? controller.signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      console.error(`[apiFetch] Timeout after ${timeoutMs}ms on ${path}`);
+      throw new ApiError(408, 'Request timed out. Please try again.');
+    }
+    console.error(`[apiFetch] Network/CORS error on ${path}:`, err);
+    throw new ApiError(0, 'Unable to reach the server. Please check your connection.');
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (resp.status === 204) {
     return undefined as T;
@@ -62,10 +83,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   const text = await resp.text();
   let data: unknown = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // Non-JSON proxy/gateway response (e.g. HTML 502 Bad Gateway)
+      data = text;
+    }
   }
 
   if (!resp.ok) {
@@ -74,7 +98,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       const record = data as Record<string, unknown>;
       if (typeof record.detail === 'string') msg = record.detail;
       else if (typeof record.message === 'string') msg = record.message;
+    } else if (resp.status >= 500) {
+      msg = `Server error (${resp.status}). Please try again shortly.`;
     }
+    console.error(`[apiFetch] HTTP ${resp.status} on ${path}:`, msg);
     throw new ApiError(resp.status, msg, data);
   }
 

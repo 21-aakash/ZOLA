@@ -9,7 +9,7 @@ interface AuthPageProps {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
-  const { configured, setSessionUser } = useAuth();
+  const { configured, setSessionUser, enterDemoMode } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,6 +91,18 @@ export function AuthPage({ mode }: AuthPageProps) {
             {submitting ? 'Please wait...' : isSignup ? 'Create Account' : 'Log In'}
           </button>
         </form>
+
+        <button
+          type="button"
+          className="zc-btn-outline"
+          style={{ width: '100%', marginTop: 10 }}
+          onClick={() => {
+            enterDemoMode();
+            navigate('/dashboard');
+          }}
+        >
+          Preview Demo (Dummy Data)
+        </button>
 
         <div style={{ textAlign: 'center', marginTop: 16, fontSize: 14, color: 'var(--zc-text-muted)' }}>
           {isSignup ? (

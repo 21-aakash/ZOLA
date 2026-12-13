@@ -1,0 +1,21 @@
+name: Keepalive DB Ping
+
+on:
+  schedule:
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/health/db
+        env:
+          HEALTH_URL: ${{ secrets.API_HEALTH_DB_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "API_HEALTH_DB_URL secret not set; skipping."
+            exit 0
+          fi
+          curl -fsS -m 15 "$HEALTH_URL"

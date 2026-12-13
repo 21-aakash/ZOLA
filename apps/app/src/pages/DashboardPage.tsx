@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Flame, ImageOff, Menu } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronUp, Flame, ImageOff, Menu, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MacroRing } from '../components/MacroRing';
 import { MealCard } from '../components/MealCard';
@@ -42,6 +43,7 @@ function formatDayHeading(iso: string): string {
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user, profile } = useAuth();
 
   const [selectedDate, setSelectedDate] = useState(todayIso);
@@ -263,7 +265,23 @@ export function DashboardPage() {
           {calendarExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
 
-        <div style={{ width: 30 }} />
+        <button
+          type="button"
+          onClick={() => {
+            queryClient.invalidateQueries();
+            loadDay();
+          }}
+          aria-label="Refresh meals"
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: 'var(--zc-primary)',
+            cursor: 'pointer',
+            padding: 4,
+          }}
+        >
+          <RefreshCw size={18} />
+        </button>
       </header>
 
       <WeekCalendarStrip
