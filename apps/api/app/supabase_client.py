@@ -17,8 +17,8 @@ class SupabaseGateway:
 
     def __init__(self, settings: Settings) -> None:
         self.url = settings.supabase_url.rstrip("/")
-        self.anon_key = settings.supabase_anon_key
-        self.service_key = settings.supabase_service_role_key or settings.supabase_anon_key
+        self.anon_key = settings.effective_anon_key
+        self.service_key = settings.effective_service_key
 
     def _ensure_configured(self) -> None:
         if not self.url or not self.anon_key:
