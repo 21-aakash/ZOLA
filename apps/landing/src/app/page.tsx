@@ -4,162 +4,175 @@ export default function HomePage() {
   return (
     <>
       <section className="zola-hero">
-        <img
-          src="/zola-hero.jpg"
-          alt=""
-          aria-hidden="true"
-          className="zola-hero-bg"
-        />
-        <div className="zola-hero-scrim" aria-hidden="true" />
+        <div className="zola-hero-grid" aria-hidden="true" />
 
         <nav className="zola-nav" aria-label="Primary">
           <a href="#" className="zola-brand">
-            <img
-              src="/zola-icon.png"
-              alt="ZOLA"
-              width={28}
-              height={28}
-              style={{ borderRadius: 8, objectFit: 'cover' }}
-            />
-            <span>ZOLA</span>
+            ZOLA
           </a>
 
           <div className="zola-nav-links">
-            <a href="#how">How it works</a>
-            <a href="#why">Why ZOLA</a>
-            <a href="#faq">FAQ</a>
+            <a href="#product">Product</a>
+            <a href="#use-cases">Use Cases</a>
+            <a href="#about">About</a>
           </div>
 
-          <a href={appUrl} className="zola-pill-cta">
-            Start tracking free
+          <a href={appUrl} className="zola-get-started">
+            <span>Get Started</span>
+            <span className="zola-get-started-dot" aria-hidden="true">
+              ↗
+            </span>
           </a>
         </nav>
 
         <div className="zola-hero-content">
           <h1 className="zola-hero-title">
-            Calorie tracking that
+            Hi, I&apos;m ZOLA—
             <br />
-            <em>feels calm</em> every day
+            Your Personal <span>AI Companion</span>
           </h1>
 
           <p className="zola-hero-sub">
-            Describe what you ate in plain words or snap a photo. ZOLA identifies
-            ingredients, estimates portions in grams, and returns calories, carbs,
-            protein, and fat in seconds—built for real home-cooked meals.
+            I can track your meals and macros by text or photo today, and help
+            you plan your day, check in on your mood, and log workouts as we
+            grow together.
           </p>
 
-          <div className="zola-hero-actions">
-            <a href={appUrl} className="zola-pill-cta zola-hero-btn">
-              Open ZOLA App
+          <div className="zola-hero-ctas">
+            <a href={appUrl} className="zola-btn-dark">
+              Open Web App
             </a>
-            <span className="zola-hero-meta">
-              Available on Web &amp; Android · No database search required
-            </span>
+            <a href="#use-cases" className="zola-btn-light">
+              Explore Roadmap
+            </a>
+          </div>
+        </div>
+
+        <div className="zola-phone-wrap" aria-hidden="true">
+          <div className="zola-phone">
+            <div className="zola-phone-notch" />
+            <div className="zola-phone-card">
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 10,
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                <span>Today</span>
+                <span style={{ color: '#5a8b1b' }}>770 / 2,391 kcal</span>
+              </div>
+              <div
+                style={{
+                  background: '#ffffff',
+                  borderRadius: 12,
+                  padding: 12,
+                  fontSize: 13,
+                  marginBottom: 8,
+                }}
+              >
+                <div style={{ fontWeight: 700 }}>Paneer bhurji &amp; 3 phulka</div>
+                <div style={{ color: '#52605d', fontSize: 12, marginTop: 4 }}>
+                  560 kcal · C 58g · P 29g · F 22g
+                </div>
+              </div>
+              <div
+                style={{
+                  background: '#ffffff',
+                  borderRadius: 999,
+                  padding: '9px 14px',
+                  fontSize: 12,
+                  color: '#52605d',
+                }}
+              >
+                What did you eat?
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="how" className="zola-section">
-        <h2 className="zola-section-title">How ZOLA works</h2>
+      <section id="use-cases" className="zola-section">
+        <h2 className="zola-section-title">One calm assistant, built in stages</h2>
         <p className="zola-section-sub">
-          Three quiet steps from plate to clarity—no barcode hunting, no red
-          warnings, no clutter.
+          Starting with effortless AI nutrition tracking—expanding thoughtfully
+          into everyday wellness and productivity.
         </p>
 
-        <div className="zola-grid-3">
-          <div className="zola-card">
-            <span className="zola-step-num">1</span>
-            <h3>Set your body targets</h3>
+        <div className="zola-grid-4">
+          <div className="zola-card" id="product">
+            <span className="zola-badge zola-badge-live">Live Now</span>
+            <h3>Food &amp; Macros</h3>
             <p>
-              Enter your height, weight, age, and activity level. ZOLA calculates
-              your daily calorie and macro targets using the Mifflin-St Jeor
-              equation, with full manual override anytime.
+              Log home-cooked or restaurant meals by plain text or photo. Get
+              itemized calories, carbs, protein, and fat in seconds.
             </p>
           </div>
 
           <div className="zola-card">
-            <span className="zola-step-num">2</span>
-            <h3>Type or photograph a meal</h3>
+            <span className="zola-badge zola-badge-soon">Coming Next</span>
+            <h3>Mental Health &amp; Mood</h3>
             <p>
-              Write &ldquo;paneer bhurji, 3 phulka and salad&rdquo; or snap a
-              photo of your plate. AI breaks down each component with estimated
-              grams and macros.
+              Quick, zero-guilt daily mood check-ins and gentle reflection notes
+              to spot patterns over weeks.
             </p>
           </div>
 
           <div className="zola-card">
-            <span className="zola-step-num">3</span>
-            <h3>Review your day &amp; history</h3>
+            <span className="zola-badge zola-badge-soon">Coming Next</span>
+            <h3>Plan My Day</h3>
             <p>
-              Watch calories, carbs, protein, and fat fill gently across the day,
-              adjust any entry by hand, and revisit past days on your calendar.
+              Turn scattered thoughts into a calm, realistic daily plan without
+              overwhelming task lists.
+            </p>
+          </div>
+
+          <div className="zola-card">
+            <span className="zola-badge zola-badge-soon">Coming Next</span>
+            <h3>Gym &amp; Movement</h3>
+            <p>
+              Log workouts in plain language alongside your meals to see your
+              full energy balance.
             </p>
           </div>
         </div>
       </section>
 
-      <section id="why" className="zola-section" style={{ paddingTop: 16 }}>
-        <h2 className="zola-section-title">Calm by design</h2>
-        <p className="zola-section-sub">
-          Built around how people actually cook and eat, not supermarket barcodes.
-        </p>
-
-        <div className="zola-grid-3">
-          <div className="zola-card">
-            <h3>Home-cooked &amp; regional food</h3>
-            <p>
-              Describe dishes in your own words without squeezing homemade meals
-              into generic packaged database entries.
-            </p>
-          </div>
-
-          <div className="zola-card">
-            <h3>Editable down to the gram</h3>
-            <p>
-              Every AI estimate opens in a clean review sheet so you can tweak
-              titles, grams, or macros before saving.
-            </p>
-          </div>
-
-          <div className="zola-card">
-            <h3>No guilt, no noise</h3>
-            <p>
-              Clear daily progress rings and neutral meal notes—focused purely on
-              helping you see the pattern.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" className="zola-section" style={{ paddingTop: 16 }}>
-        <h2 className="zola-section-title">Questions</h2>
-        <div className="zola-grid-3" style={{ marginTop: 28 }}>
-          <div className="zola-card">
-            <h3>How are targets calculated?</h3>
-            <p>
-              Using the Mifflin-St Jeor BMR formula multiplied by your activity
-              level, adjusted for fat loss, maintenance, or muscle gain.
-            </p>
-          </div>
-          <div className="zola-card">
-            <h3>Can I edit AI estimates?</h3>
-            <p>
-              Yes. You can adjust any meal&apos;s title, date, or item calories
-              and macros both before saving and from your history.
-            </p>
-          </div>
-          <div className="zola-card">
-            <h3>Does it work on mobile?</h3>
-            <p>
-              Yes—ZOLA is mobile-first in the browser and packaged for Android
-              via Capacitor.
-            </p>
-          </div>
+      <section id="about" className="zola-section" style={{ paddingTop: 0 }}>
+        <div
+          className="zola-card"
+          style={{
+            textAlign: 'center',
+            padding: '36px 24px',
+            background: '#ffffff',
+          }}
+        >
+          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>
+            Ready to try ZOLA?
+          </h2>
+          <p
+            style={{
+              margin: '0 auto 20px',
+              maxWidth: 460,
+              color: 'var(--zola-ink-muted)',
+              fontSize: 14,
+              lineHeight: 1.6,
+            }}
+          >
+            Start with AI calorie &amp; macro tracking in your browser or on
+            Android.
+          </p>
+          <a href={appUrl} className="zola-btn-dark">
+            Open ZOLA App
+          </a>
         </div>
       </section>
 
       <footer className="zola-footer">
-        ZOLA · Calm AI Calorie &amp; Macro Tracker
+        ZOLA · Your Personal AI Companion
       </footer>
     </>
   );

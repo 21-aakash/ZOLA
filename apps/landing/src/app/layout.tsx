@@ -1,30 +1,24 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-});
-
 export const metadata: Metadata = {
-  title: 'ZOLA — Calm AI Calorie & Macro Tracker',
+  title: 'ZOLA — Your Personal AI Companion',
   description:
-    'Describe your meal in plain words or snap a photo. Get calories and macros in seconds—built for real home-cooked food.',
+    'Track calories and macros by text or photo today, and grow with ZOLA into mental wellness, daily planning, and gym tracking.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${plusJakarta.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
