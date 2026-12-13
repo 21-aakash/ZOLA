@@ -1,17 +1,31 @@
 import type { Metadata } from 'next';
+import { Instrument_Serif, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import './globals.css';
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+});
 
 export const metadata: Metadata = {
-  title: 'Zencalorie — AI Calorie & Macro Tracker',
-  description: 'Calm, AI-powered calorie and macro tracking by text or photo.',
+  title: 'ZOLA — Calm AI Calorie & Macro Tracker',
+  description:
+    'Describe your meal in plain words or snap a photo. Get calories and macros in seconds—built for real home-cooked food.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: '#edf3e4', color: '#1b2413' }}>
-        {children}
-      </body>
+    <html lang="en" className={`${instrumentSerif.variable} ${plusJakarta.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

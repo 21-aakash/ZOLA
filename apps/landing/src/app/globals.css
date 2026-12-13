@@ -1,0 +1,266 @@
+:root {
+  --zola-bg: #fafaf7;
+  --zola-surface: #ffffff;
+  --zola-ink: #1a2116;
+  --zola-ink-muted: #4b5743;
+  --zola-accent: #229a62;
+  --zola-olive: #5a8b1b;
+  --zola-charcoal: #22231e;
+  --zola-border: #e5e8df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--zola-bg);
+  color: var(--zola-ink);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.zola-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 72px;
+  overflow: hidden;
+  background-color: #f4f1e6;
+}
+
+.zola-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 0;
+}
+
+.zola-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, rgba(255, 253, 246, 0.72) 0%, rgba(255, 253, 246, 0.15) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.18) 0%, rgba(255, 253, 248, 0.05) 65%, #fafaf7 100%);
+}
+
+.zola-nav {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1060px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 10px 14px 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 8px 30px rgba(26, 33, 22, 0.08);
+}
+
+.zola-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--zola-ink);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.zola-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.zola-nav-links a {
+  text-decoration: none;
+  color: var(--zola-ink-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.zola-nav-links a:hover {
+  color: var(--zola-ink);
+}
+
+.zola-pill-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zola-charcoal);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 22px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.zola-pill-cta:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.zola-hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: 780px;
+  margin: auto 0;
+  padding-top: 44px;
+  text-align: center;
+}
+
+.zola-hero-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6.8vw, 5.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  color: var(--zola-ink);
+}
+
+.zola-hero-title em {
+  font-style: italic;
+  color: var(--zola-accent);
+}
+
+.zola-hero-sub {
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.6;
+  color: #2f3828;
+  max-width: 580px;
+  margin: 0 auto 28px;
+}
+
+.zola-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.zola-hero-btn {
+  padding: 15px 32px;
+  font-size: 16px;
+  box-shadow: 0 10px 24px rgba(34, 35, 30, 0.22);
+}
+
+.zola-hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #3a4433;
+  font-weight: 500;
+}
+
+.zola-section {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}
+
+.zola-section-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.zola-section-sub {
+  color: var(--zola-ink-muted);
+  text-align: center;
+  max-width: 540px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+}
+
+.zola-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.zola-card {
+  background: var(--zola-surface);
+  border: 1px solid var(--zola-border);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.zola-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #edf3e4;
+  color: var(--zola-olive);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.zola-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.zola-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--zola-ink-muted);
+}
+
+.zola-footer {
+  border-top: 1px solid var(--zola-border);
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--zola-ink-muted);
+}
+
+@media (max-width: 768px) {
+  .zola-nav {
+    padding: 8px 10px 8px 16px;
+  }
+
+  .zola-nav-links {
+    display: none;
+  }
+
+  .zola-pill-cta {
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+
+  .zola-hero {
+    min-height: 82vh;
+    padding: 14px 14px 56px;
+  }
+
+  .zola-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
