@@ -145,7 +145,7 @@ def test_parse_gemini_payload_recomputes_totals():
 def test_analyze_meal_returns_422_when_unrecognized():
     app.dependency_overrides[get_current_user] = fake_user
     with patch(
-        "app.routers.meals.analyze_with_gemini",
+        "app.routers.meals.analyze_meal_with_fallback",
         new=AsyncMock(side_effect=UnrecognizedFoodException("No food found.")),
     ):
         resp = client.post(
@@ -272,7 +272,7 @@ def test_analyze_meal_success_with_mocked_gemini():
         nutrition_note="Protein-rich breakfast.",
         confidence="high",
     )
-    with patch("app.routers.meals.analyze_with_gemini", new=AsyncMock(return_value=mocked)):
+    with patch("app.routers.meals.analyze_meal_with_fallback", new=AsyncMock(return_value=mocked)):
         resp = client.post(
             "/api/meals/analyze",
             json={"input_type": "text", "text": "2 eggs"},

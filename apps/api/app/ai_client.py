@@ -110,7 +110,11 @@ def parse_gemini_payload(raw_text: str) -> AnalyzeMealResponse:
     )
 
 
-async def analyze_with_gemini(req: AnalyzeMealRequest, api_key: str) -> AnalyzeMealResponse:
+async def analyze_with_gemini(
+    req: AnalyzeMealRequest,
+    api_key: str,
+    model: str = "gemini-3.5-flash-lite",
+) -> AnalyzeMealResponse:
     if not api_key:
         raise HTTPException(status_code=503, detail="GEMINI_API_KEY is not configured on the backend.")
 
@@ -124,7 +128,7 @@ async def analyze_with_gemini(req: AnalyzeMealRequest, api_key: str) -> AnalyzeM
     if len(parts) == 1:
         raise UnrecognizedFoodException("Please provide a meal description or photo.")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(
             url,
@@ -145,3 +149,85 @@ async def analyze_with_gemini(req: AnalyzeMealRequest, api_key: str) -> AnalyzeM
         .get("text", "{}")
     )
     return parse_gemini_payload(raw_text)
+
+
+async def _analyze_openai_compatible(
+    req: AnalyzeMealRequest,
+    endpoint: str,
+    api_key: str,
+    model: str,
+) -> AnalyzeMealResponse:
+    user_content: list[dict[str, object]] = []
+    if req.text and req.text.strip():
+        user_content.append({"type": "text", "text": f"Meal description: {req.text.strip()}"})
+    if req.image_base64:
+        data_uri = (
+            req.image_base64
+            if req.image_base64.startswith("data:")
+            else f"data:{req.mime_type};base64,{req.image_base64}"
+        )
+        user_content.append({"type": "image_url", "image_url": {"url": data_uri}})
+
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.post(
+            endpoint,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "temperature": 0.2,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_content if req.image_base64 else (req.text or "")},
+                ],
+            },
+        )
+
+    if resp.status_code >= 400:
+        raise HTTPException(status_code=502, detail=f"Fallback AI error: {resp.text}")
+
+    raw_text = resp.json()["choices"][0]["message"]["content"]
+    return parse_gemini_payload(raw_text)
+
+
+async def analyze_meal_with_fallback(
+    req: AnalyzeMealRequest,
+    gemini_key: str = "",
+    gemini_model: str = "gemini-3.5-flash-lite",
+    groq_key: str = "",
+    openrouter_key: str = "",
+) -> AnalyzeMealResponse:
+    """Tries Gemini primary, then Groq (text), then OpenRouter vision/text free fallback."""
+    if not (req.text and req.text.strip()) and not req.image_base64:
+        raise UnrecognizedFoodException("Please provide a meal description or photo.")
+
+    if gemini_key:
+        try:
+            return await analyze_with_gemini(req, gemini_key, gemini_model)
+        except UnrecognizedFoodException:
+            raise
+        except HTTPException:
+            pass
+
+    if groq_key and not req.image_base64:
+        try:
+            return await _analyze_openai_compatible(
+                req,
+                "https://api.groq.com/openai/v1/chat/completions",
+                groq_key,
+                "openai/gpt-oss-120b",
+            )
+        except UnrecognizedFoodException:
+            raise
+        except HTTPException:
+            pass
+
+    if openrouter_key:
+        return await _analyze_openai_compatible(
+            req,
+            "https://openrouter.ai/api/v1/chat/completions",
+            openrouter_key,
+            "nvidia/nemotron-3.5-super-vl:free",
+        )
+
+    raise HTTPException(status_code=503, detail="No configured AI provider succeeded.")

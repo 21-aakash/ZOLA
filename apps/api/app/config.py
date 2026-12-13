@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    groq_api_key: str = ""
+    openrouter_api_key: str = ""
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
     @property

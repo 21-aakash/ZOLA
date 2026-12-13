@@ -11,7 +11,7 @@ from ..ai_client import (
     AnalyzeMealRequest,
     AnalyzeMealResponse,
     UnrecognizedFoodException,
-    analyze_with_gemini,
+    analyze_meal_with_fallback,
     recompute_totals,
 )
 from ..config import Settings, get_settings
@@ -48,7 +48,13 @@ async def analyze_meal_endpoint(
     settings: Settings = Depends(get_settings),
 ):
     try:
-        return await analyze_with_gemini(body, settings.gemini_api_key)
+        return await analyze_meal_with_fallback(
+            body,
+            gemini_key=settings.gemini_api_key,
+            gemini_model=settings.gemini_model,
+            groq_key=settings.groq_api_key,
+            openrouter_key=settings.openrouter_api_key,
+        )
     except UnrecognizedFoodException as exc:
         return JSONResponse(
             status_code=422,

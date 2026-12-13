@@ -1,0 +1,113 @@
+[
+  {
+    "id": "home_indian_paneer",
+    "category": "regional_home_cooked",
+    "input_type": "text",
+    "text": "paneer bhurji, 3 phulka and cucumber salad",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [380, 750],
+    "min_protein_g": 16
+  },
+  {
+    "id": "home_indian_dal_rice",
+    "category": "regional_home_cooked",
+    "input_type": "text",
+    "text": "1 bowl dal tadka with 1.5 cups steamed basmati rice",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [320, 620],
+    "min_protein_g": 10
+  },
+  {
+    "id": "south_indian_dosa",
+    "category": "regional_home_cooked",
+    "input_type": "text",
+    "text": "2 masala dosa with sambar and coconut chutney",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [450, 900],
+    "min_protein_g": 10
+  },
+  {
+    "id": "bread_and_eggs",
+    "category": "everyday_breakfast",
+    "input_type": "text",
+    "text": "4 bread slice, 2 egg",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [340, 650],
+    "min_protein_g": 18
+  },
+  {
+    "id": "two_bananas",
+    "category": "simple_snack",
+    "input_type": "text",
+    "text": "2 banana",
+    "expect_recognized": true,
+    "min_items": 1,
+    "calorie_range": [170, 260],
+    "min_protein_g": 1.5
+  },
+  {
+    "id": "chicken_broccoli_potato",
+    "category": "fitness_meal",
+    "input_type": "text",
+    "text": "grilled chicken breast 150g, steamed broccoli and 150g sweet potato",
+    "expect_recognized": true,
+    "min_items": 3,
+    "calorie_range": [320, 520],
+    "min_protein_g": 35
+  },
+  {
+    "id": "oatmeal_pb",
+    "category": "everyday_breakfast",
+    "input_type": "text",
+    "text": "1 cup cooked oatmeal with 1 tbsp peanut butter and blueberries",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [240, 450],
+    "min_protein_g": 7
+  },
+  {
+    "id": "cafe_latte_croissant",
+    "category": "cafe_meal",
+    "input_type": "text",
+    "text": "1 iced latte with whole milk and a butter croissant",
+    "expect_recognized": true,
+    "min_items": 2,
+    "calorie_range": [320, 620],
+    "min_protein_g": 8
+  },
+  {
+    "id": "snack_chana_coffee",
+    "category": "simple_snack",
+    "input_type": "text",
+    "text": "30g roasted chana and black coffee",
+    "expect_recognized": true,
+    "min_items": 1,
+    "calorie_range": [80, 170],
+    "min_protein_g": 4
+  },
+  {
+    "id": "neg_exercise_only",
+    "category": "negative_non_food",
+    "input_type": "text",
+    "text": "went for a 30 minute morning run",
+    "expect_recognized": false
+  },
+  {
+    "id": "neg_object_only",
+    "category": "negative_non_food",
+    "input_type": "text",
+    "text": "silver laptop and wireless mouse on wooden desk",
+    "expect_recognized": false
+  },
+  {
+    "id": "neg_empty",
+    "category": "negative_non_food",
+    "input_type": "text",
+    "text": "   ",
+    "expect_recognized": false
+  }
+]
