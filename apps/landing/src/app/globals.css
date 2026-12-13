@@ -7,7 +7,6 @@
   --zola-ink-muted: #52605d;
   --zola-teal: #18a49e;
   --zola-teal-dark: #11827d;
-  --zola-olive: #5a8b1b;
   --zola-border: #dfece9;
 }
 
@@ -24,6 +23,44 @@ body {
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes zolaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zolaFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes zolaScanSweep {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    top: 88%;
+    opacity: 0;
+  }
 }
 
 .zola-hero {
@@ -55,7 +92,7 @@ body {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1120px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -65,7 +102,7 @@ body {
 .zola-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   text-decoration: none;
   color: var(--zola-ink);
   font-family: var(--font-serif), Georgia, serif;
@@ -85,6 +122,7 @@ body {
   color: var(--zola-ink-muted);
   font-size: 14px;
   font-weight: 500;
+  transition: color 0.15s ease;
 }
 
 .zola-nav-links a:hover {
@@ -105,6 +143,12 @@ body {
   border: 1px solid var(--zola-border);
   box-shadow: 0 4px 16px rgba(18, 24, 23, 0.06);
   white-space: nowrap;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zola-get-started:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(18, 24, 23, 0.1);
 }
 
 .zola-get-started-dot {
@@ -122,110 +166,169 @@ body {
 .zola-hero-content {
   position: relative;
   z-index: 5;
-  max-width: 760px;
+  max-width: 980px;
   margin-top: 52px;
   text-align: center;
+  animation: zolaFadeUp 0.65s ease-out both;
 }
 
 .zola-hero-title {
-  font-family: var(--font-sans), sans-serif;
-  font-weight: 700;
-  font-size: clamp(2.2rem, 5.2vw, 3.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  margin: 0 0 16px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 4.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 18px;
   color: var(--zola-ink);
 }
 
-.zola-hero-title span {
+.zola-hero-title em {
+  font-style: italic;
   color: var(--zola-teal);
+}
+
+@media (min-width: 960px) {
+  .zola-hero-title {
+    white-space: nowrap;
+  }
 }
 
 .zola-hero-sub {
   font-size: clamp(0.95rem, 1.8vw, 1.08rem);
   line-height: 1.6;
   color: var(--zola-ink-muted);
-  max-width: 540px;
+  max-width: 560px;
   margin: 0 auto 26px;
 }
 
-.zola-hero-ctas {
+.zola-store-row {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 
-.zola-btn-dark {
+.zola-store-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: #181a19;
+  gap: 10px;
+  background: #171918;
   color: #ffffff;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 13px 24px;
+  padding: 10px 18px;
   border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(24, 26, 25, 0.16);
+  box-shadow: 0 8px 20px rgba(23, 25, 24, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  text-align: left;
 }
 
-.zola-btn-light {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  color: var(--zola-ink);
-  text-decoration: none;
+.zola-store-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(23, 25, 24, 0.22);
+}
+
+.zola-store-small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.zola-store-big {
+  display: block;
   font-size: 14px;
-  font-weight: 600;
-  padding: 13px 22px;
-  border-radius: 12px;
-  border: 1px solid var(--zola-border);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .zola-phone-wrap {
   position: relative;
   z-index: 5;
-  margin-top: 40px;
+  margin-top: 38px;
   width: 100%;
-  max-width: 310px;
+  max-width: 318px;
+  animation: zolaFadeUp 0.8s ease-out 0.12s both;
 }
 
 .zola-phone {
   background: #ffffff;
   border: 6px solid #e4ecea;
   border-bottom: none;
-  border-top-left-radius: 36px;
-  border-top-right-radius: 36px;
-  padding: 16px 16px 28px;
-  box-shadow: 0 -4px 40px rgba(18, 24, 23, 0.1);
+  border-top-left-radius: 38px;
+  border-top-right-radius: 38px;
+  padding: 14px 14px 24px;
+  box-shadow: 0 -6px 44px rgba(18, 24, 23, 0.11);
+  animation: zolaFloat 5.5s ease-in-out infinite;
 }
 
 .zola-phone-notch {
-  width: 84px;
+  width: 82px;
   height: 20px;
   background: #121817;
   border-radius: 999px;
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
 }
 
-.zola-phone-card {
-  background: #edf3e4;
+.zola-scan-box {
+  position: relative;
   border-radius: 18px;
-  padding: 14px;
+  overflow: hidden;
+  aspect-ratio: 1 / 0.88;
+  margin-bottom: 10px;
+}
+
+.zola-scan-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zola-scan-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #2dd4bf, #ffffff, #2dd4bf, transparent);
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.9);
+  animation: zolaScanSweep 2.8s ease-in-out infinite;
+}
+
+.zola-scan-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(18, 24, 23, 0.72);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.zola-phone-result {
+  background: #f4faf8;
+  border: 1px solid var(--zola-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
 }
 
 .zola-section {
-  max-width: 1060px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 68px 20px;
 }
 
 .zola-section-title {
-  font-weight: 700;
-  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3rem);
   margin: 0 0 10px;
   text-align: center;
 }
@@ -249,6 +352,12 @@ body {
   border: 1px solid var(--zola-border);
   border-radius: 20px;
   padding: 22px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zola-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(18, 24, 23, 0.06);
 }
 
 .zola-badge {
@@ -290,6 +399,15 @@ body {
   color: var(--zola-ink-muted);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .zola-hero-content,
+  .zola-phone-wrap,
+  .zola-phone,
+  .zola-scan-line {
+    animation: none;
+  }
+}
+
 @media (max-width: 900px) {
   .zola-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -307,7 +425,7 @@ body {
   }
 
   .zola-hero-content {
-    margin-top: 32px;
+    margin-top: 30px;
   }
 
   .zola-grid-4 {
