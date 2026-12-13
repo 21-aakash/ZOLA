@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Camera } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { BottomNavBar } from '../components/BottomNavBar';
 import { useAuth } from '../context/AuthContext';
@@ -55,6 +55,47 @@ export function OnboardingPage({ isSettings = false }: { isSettings?: boolean })
   const [targetFat, setTargetFat] = useState(profile?.target_fat_g ?? computed.target_fat_g);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const avatarRef = useRef<HTMLInputElement>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string>(() => {
+    try {
+      return localStorage.getItem('zola_avatar_url') || '/icons/web/icon-192.png';
+    } catch {
+      return '/icons/web/icon-192.png';
+    }
+  });
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('zola_notifications') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleAvatarChange = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarUrl(reader.result);
+        try {
+          localStorage.setItem('zola_avatar_url', reader.result);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const toggleNotifications = () => {
+    const next = !notificationsEnabled;
+    setNotificationsEnabled(next);
+    try {
+      localStorage.setItem('zola_notifications', String(next));
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     if (!manualOverride) {
@@ -124,6 +165,35 @@ export function OnboardingPage({ isSettings = false }: { isSettings?: boolean })
       <form onSubmit={handleSave}>
         <div className="zc-card">
           <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Physical Profile</div>
+
+          {isSettings && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+              <img
+                src={avatarUrl}
+                alt="Profile"
+                width={56}
+                height={56}
+                style={{ borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--zc-border)' }}
+              />
+              <div>
+                <input
+                  ref={avatarRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => handleAvatarChange(e.target.files?.[0])}
+                />
+                <button
+                  type="button"
+                  className="zc-btn-outline"
+                  onClick={() => avatarRef.current?.click()}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 14px', fontSize: 13 }}
+                >
+                  <Camera size={14} /> Change Photo
+                </button>
+              </div>
+            </div>
+          )}
 
           <label style={labelStyle}>Full Name</label>
           <input
@@ -336,6 +406,28 @@ export function OnboardingPage({ isSettings = false }: { isSettings?: boolean })
             </div>
           </div>
         </div>
+
+        {isSettings && (
+          <div
+            className="zc-card"
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>Meal Reminders</div>
+              <div style={{ fontSize: 12, color: 'var(--zc-text-muted)' }}>
+                Gentle daily notifications to log meals
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={toggleNotifications}
+              className={`zc-pill ${notificationsEnabled ? 'active' : ''}`}
+              style={{ border: '1px solid var(--zc-border)' }}
+            >
+              {notificationsEnabled ? 'On' : 'Off'}
+            </button>
+          </div>
+        )}
 
         <button type="submit" className="zc-btn-primary" disabled={saving}>
           {saving ? 'Saving...' : 'Save Goals'}

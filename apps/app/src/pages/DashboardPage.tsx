@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
   ChevronDown,
@@ -8,7 +7,6 @@ import {
   ImageOff,
   LayoutGrid,
   Moon,
-  RefreshCw,
   Sun,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -57,9 +55,15 @@ function formatDayPill(iso: string): string {
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { user, profile } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const avatarSrc = (() => {
+    try {
+      return localStorage.getItem('zola_avatar_url') || '/icons/web/icon-192.png';
+    } catch {
+      return '/icons/web/icon-192.png';
+    }
+  })();
 
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
@@ -257,7 +261,7 @@ export function DashboardPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img
-            src="/icons/web/icon-192.png"
+            src={avatarSrc}
             alt="ZOLA"
             width={36}
             height={36}
@@ -277,25 +281,6 @@ export function DashboardPage() {
             style={iconCircleBtn}
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              queryClient.invalidateQueries();
-              loadDay();
-            }}
-            aria-label="Refresh meals"
-            style={iconCircleBtn}
-          >
-            <RefreshCw size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/history')}
-            aria-label="Meal history"
-            style={iconCircleBtn}
-          >
-            <Calendar size={16} />
           </button>
           <button
             type="button"
