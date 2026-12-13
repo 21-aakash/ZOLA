@@ -206,7 +206,7 @@ async def analyze_meal_with_fallback(
             return await analyze_with_gemini(req, gemini_key, gemini_model)
         except UnrecognizedFoodException:
             raise
-        except HTTPException:
+        except (HTTPException, httpx.HTTPError, ValueError, KeyError):
             pass
 
     if groq_key and not req.image_base64:
@@ -219,7 +219,7 @@ async def analyze_meal_with_fallback(
             )
         except UnrecognizedFoodException:
             raise
-        except HTTPException:
+        except (HTTPException, httpx.HTTPError, ValueError, KeyError):
             pass
 
     if openrouter_key:
