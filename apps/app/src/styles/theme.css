@@ -1,19 +1,21 @@
 :root {
-  --zc-bg: #edf3e4;
+  --zc-bg: #f6f7f9;
   --zc-surface: #ffffff;
-  --zc-surface-muted: #f4f7ef;
-  --zc-border: #dce5cf;
-  --zc-text: #1b2413;
-  --zc-text-muted: #6b7761;
-  --zc-primary: #5a8b1b;
-  --zc-primary-dark: #497214;
-  --zc-primary-soft: #e6efd8;
-  --zc-carbs: #2e7cf6;
-  --zc-protein: #9e2a2b;
-  --zc-fat: #ea8c15;
-  --zc-danger: #c62828;
-  --zc-radius: 16px;
-  --zc-shadow: 0 2px 10px rgba(27, 36, 19, 0.06);
+  --zc-surface-muted: #f1f3f6;
+  --zc-border: #e8ebf0;
+  --zc-text: #14171a;
+  --zc-text-muted: #6b7280;
+  --zc-primary: #18a49e;
+  --zc-primary-dark: #11827d;
+  --zc-primary-soft: #e4f6f4;
+  --zc-coral: #ff6b4a;
+  --zc-lime: #9fe870;
+  --zc-carbs: #f59e0b;
+  --zc-protein: #ff6b4a;
+  --zc-fat: #18a49e;
+  --zc-danger: #dc2626;
+  --zc-radius: 22px;
+  --zc-shadow: 0 2px 14px rgba(17, 24, 39, 0.045);
 }
 
 * {
@@ -48,11 +50,12 @@ select {
   margin: 0 auto;
   min-height: 100dvh;
   overflow-x: hidden;
-  padding: calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));
 }
 
 .zc-card {
   background: var(--zc-surface);
+  border: 1px solid var(--zc-border);
   border-radius: var(--zc-radius);
   box-shadow: var(--zc-shadow);
   padding: 16px;
@@ -62,22 +65,23 @@ select {
 
 .zc-btn-primary {
   width: 100%;
-  background: var(--zc-primary);
+  background: #14171a;
   color: #ffffff;
   border: none;
   border-radius: 999px;
   padding: 13px 20px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .zc-btn-primary:hover:not(:disabled) {
-  background: var(--zc-primary-dark);
+  opacity: 0.92;
 }
 
 .zc-btn-primary:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -95,8 +99,8 @@ select {
 .zc-input {
   width: 100%;
   background: var(--zc-surface-muted);
-  border: 1px solid var(--zc-border);
-  border-radius: 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   padding: 11px 14px;
   font-size: 15px;
   color: var(--zc-text);
@@ -128,14 +132,14 @@ select {
 }
 
 .zc-pill.active {
-  background: var(--zc-primary);
+  background: #14171a;
   color: #ffffff;
 }
 
 .zc-error {
-  background: #fdecea;
+  background: #fef2f2;
   color: var(--zc-danger);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 10px 14px;
   font-size: 14px;
   margin-bottom: 12px;

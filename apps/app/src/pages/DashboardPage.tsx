@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, Flame, ImageOff, Menu, RefreshCw } from 'lucide-react';
+import {
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  ImageOff,
+  LayoutGrid,
+  RefreshCw,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MacroRing } from '../components/MacroRing';
 import { MealCard } from '../components/MealCard';
@@ -32,13 +40,15 @@ function todayIso(): string {
   ).padStart(2, '0')}`;
 }
 
-function formatDayHeading(iso: string): string {
-  if (iso === todayIso()) return 'Today';
+function formatDayPill(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+  const formatted = new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: '2-digit',
     month: 'short',
-    day: 'numeric',
+    year: 'numeric',
   });
+  return iso === todayIso() ? `Today · ${formatted}` : formatted;
 }
 
 export function DashboardPage() {
@@ -49,8 +59,6 @@ export function DashboardPage() {
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [caloriesOpen, setCaloriesOpen] = useState(true);
-  const [macrosOpen, setMacrosOpen] = useState(true);
 
   const [meals, setMeals] = useState<MealWithItems[]>([]);
   const [loggedDates, setLoggedDates] = useState<string[]>([]);
@@ -99,7 +107,8 @@ export function DashboardPage() {
   }, [loadDay]);
 
   const dailyTotals = computeDailyTotals(meals);
-  const remainingCalories = Math.max(0, targetCalories - dailyTotals.calories);
+  const calRatio = targetCalories > 0 ? Math.min(1, dailyTotals.calories / targetCalories) : 0;
+  const calCircumference = 2 * Math.PI * 26;
 
   const handleAnalyzeText = async (text: string) => {
     setErrorMsg(null);
@@ -228,6 +237,8 @@ export function DashboardPage() {
     }
   };
 
+  const displayName = profile?.full_name || user?.full_name || 'ZOLA User';
+
   return (
     <div className="zc-shell">
       <header
@@ -235,165 +246,173 @@ export function DashboardPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 12,
+          marginBottom: 14,
         }}
       >
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Open menu"
-          style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4 }}
-        >
-          <Menu size={22} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCalendarExpanded((e) => !e)}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            fontSize: 17,
-            fontWeight: 700,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            cursor: 'pointer',
-          }}
-        >
-          {formatDayHeading(selectedDate)}{' '}
-          {calendarExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            queryClient.invalidateQueries();
-            loadDay();
-          }}
-          aria-label="Refresh meals"
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--zc-primary)',
-            cursor: 'pointer',
-            padding: 4,
-          }}
-        >
-          <RefreshCw size={18} />
-        </button>
-      </header>
-
-      <WeekCalendarStrip
-        selectedDate={selectedDate}
-        onSelectDate={(d) => {
-          setSelectedDate(d);
-          setCalendarExpanded(false);
-        }}
-        loggedDates={loggedDates}
-        expanded={calendarExpanded}
-      />
-
-      <div className="zc-card">
-        <div
-          onClick={() => setCaloriesOpen((o) => !o)}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 15 }}>
-            <Flame size={18} color="var(--zc-primary)" /> Calories
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img
+            src="/icons/web/icon-192.png"
+            alt="ZOLA"
+            width={36}
+            height={36}
+            style={{ borderRadius: '50%', objectFit: 'cover' }}
+          />
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{displayName}</div>
+            <div style={{ fontSize: 11, color: 'var(--zc-text-muted)' }}>Nutrition Space</div>
           </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate('/settings/goals');
+            onClick={() => {
+              queryClient.invalidateQueries();
+              loadDay();
             }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--zc-primary)',
-              fontWeight: 600,
-              fontSize: 13,
-              cursor: 'pointer',
-            }}
+            aria-label="Refresh meals"
+            style={iconCircleBtn}
           >
-            Goal: {targetCalories.toLocaleString()} kcal ›
+            <RefreshCw size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/history')}
+            aria-label="Meal history"
+            style={iconCircleBtn}
+          >
+            <Calendar size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open menu"
+            style={iconCircleBtn}
+          >
+            <LayoutGrid size={16} />
           </button>
         </div>
+      </header>
 
-        {caloriesOpen && (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              textAlign: 'center',
-              marginTop: 14,
-              paddingTop: 12,
-              borderTop: '1px solid var(--zc-surface-muted)',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--zc-primary)' }}>
-                {dailyTotals.calories.toLocaleString()}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--zc-text-muted)' }}>Food</div>
-            </div>
-            <div>
-              <div style={{ fontSize: 22, fontWeight: 700 }}>
-                {remainingCalories.toLocaleString()}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--zc-text-muted)' }}>Remaining</div>
-            </div>
-          </div>
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={() => setCalendarExpanded((e) => !e)}
+        className="zc-card"
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '11px 16px',
+          cursor: 'pointer',
+          fontSize: 13,
+          fontWeight: 600,
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <Calendar size={15} color="var(--zc-coral)" />
+          {formatDayPill(selectedDate)}
+        </span>
+        {calendarExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      </button>
 
-      <div className="zc-card">
-        <div
-          onClick={() => setMacrosOpen((o) => !o)}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
+      {calendarExpanded && (
+        <WeekCalendarStrip
+          selectedDate={selectedDate}
+          onSelectDate={(d) => {
+            setSelectedDate(d);
+            setCalendarExpanded(false);
           }}
-        >
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Macros</div>
-          {!macrosOpen && (
-            <div style={{ fontSize: 13, color: 'var(--zc-text-muted)' }}>
-              C {Math.round(dailyTotals.carbs_g)}g · P {Math.round(dailyTotals.protein_g)}g · F{' '}
-              {Math.round(dailyTotals.fat_g)}g
-            </div>
-          )}
+          loggedDates={loggedDates}
+          expanded={true}
+        />
+      )}
+
+      {/* Hero Calories Card */}
+      <div
+        className="zc-card"
+        onClick={() => navigate('/settings/goals')}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          cursor: 'pointer',
+          padding: '18px 20px',
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+            {dailyTotals.calories.toLocaleString()}
+            <span style={{ fontSize: 18, fontWeight: 600, color: 'var(--zc-text-muted)' }}>
+              {' '}
+              /{targetCalories.toLocaleString()}
+            </span>
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--zc-text-muted)', marginTop: 4 }}>
+            Calories Today · Tap to edit goal
+          </div>
         </div>
 
-        {macrosOpen && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14 }}>
-            <MacroRing
-              label="Carbs (g)"
-              consumed={dailyTotals.carbs_g}
-              target={targetCarbs}
-              color="var(--zc-carbs)"
+        <div style={{ position: 'relative', width: 64, height: 64 }}>
+          <svg width={64} height={64} viewBox="0 0 64 64">
+            <circle cx={32} cy={32} r={26} fill="none" stroke="#eceef2" strokeWidth={6} />
+            <circle
+              cx={32}
+              cy={32}
+              r={26}
+              fill="none"
+              stroke="var(--zc-coral)"
+              strokeWidth={6}
+              strokeDasharray={calCircumference}
+              strokeDashoffset={calCircumference * (1 - calRatio)}
+              strokeLinecap="round"
+              transform="rotate(-90 32 32)"
             />
-            <MacroRing
-              label="Protein (g)"
-              consumed={dailyTotals.protein_g}
-              target={targetProtein}
-              color="var(--zc-protein)"
-            />
-            <MacroRing
-              label="Fat (g)"
-              consumed={dailyTotals.fat_g}
-              target={targetFat}
-              color="var(--zc-fat)"
-            />
+          </svg>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Flame size={20} color="var(--zc-coral)" />
           </div>
-        )}
+        </div>
+      </div>
+
+      {/* 3-Column Macro Left Cards */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 10,
+          marginBottom: 14,
+        }}
+      >
+        <MacroRing
+          compactCard
+          label="Protein"
+          consumed={dailyTotals.protein_g}
+          target={targetProtein}
+          color="var(--zc-protein)"
+        />
+        <MacroRing
+          compactCard
+          label="Carbs"
+          consumed={dailyTotals.carbs_g}
+          target={targetCarbs}
+          color="var(--zc-carbs)"
+        />
+        <MacroRing
+          compactCard
+          label="Fat"
+          consumed={dailyTotals.fat_g}
+          target={targetFat}
+          color="var(--zc-fat)"
+        />
       </div>
 
       {errorMsg && <div className="zc-error">{errorMsg}</div>}
@@ -431,8 +450,29 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div style={{ fontWeight: 700, fontSize: 15, margin: '14px 4px 10px', color: 'var(--zc-primary)' }}>
-        Meals
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          margin: '16px 4px 10px',
+        }}
+      >
+        <span style={{ fontWeight: 700, fontSize: 15 }}>Today&apos;s Meals</span>
+        <button
+          type="button"
+          onClick={() => navigate('/history')}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: 'var(--zc-text-muted)',
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          See history
+        </button>
       </div>
 
       {loadingMeals ? (
@@ -485,3 +525,16 @@ export function DashboardPage() {
     </div>
   );
 }
+
+const iconCircleBtn: React.CSSProperties = {
+  width: 36,
+  height: 36,
+  borderRadius: '50%',
+  background: '#ffffff',
+  border: '1px solid var(--zc-border)',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  color: 'var(--zc-text)',
+};
