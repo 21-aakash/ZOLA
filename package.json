@@ -1,6 +1,9 @@
 {
   "name": "zencalorie-clone",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "workspaces": [
     "apps/app",
     "apps/landing"
