@@ -9,6 +9,7 @@ import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { YearPage } from './pages/YearPage';
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { loading, user } = useAuth();
@@ -77,6 +78,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <HistoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/year"
+        element={
+          <ProtectedRoute>
+            <YearPage />
           </ProtectedRoute>
         }
       />

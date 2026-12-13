@@ -1,4 +1,4 @@
-import { Calendar, Home, Plus, User } from 'lucide-react';
+import { Calendar, Grid3X3, Home, Plus, User } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 interface BottomNavBarProps {
@@ -12,6 +12,7 @@ export function BottomNavBar({ onAddClick }: BottomNavBarProps) {
   const tabs = [
     { label: 'Home', path: '/dashboard', icon: Home },
     { label: 'History', path: '/history', icon: Calendar },
+    { label: 'Year', path: '/year', icon: Grid3X3 },
     { label: 'Profile', path: '/settings/goals', icon: User },
   ];
 
@@ -40,7 +41,7 @@ export function BottomNavBar({ onAddClick }: BottomNavBarProps) {
           borderRadius: 999,
           padding: 5,
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(4, 1fr)',
           boxShadow: '0 8px 28px rgba(17, 24, 39, 0.08)',
         }}
       >
@@ -57,7 +58,7 @@ export function BottomNavBar({ onAddClick }: BottomNavBarProps) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 2,
-                padding: '7px 6px',
+                padding: '7px 4px',
                 borderRadius: 999,
                 border: 'none',
                 background: active ? 'var(--zc-surface-muted)' : 'transparent',
